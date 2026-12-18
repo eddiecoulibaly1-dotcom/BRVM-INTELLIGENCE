@@ -10,9 +10,16 @@ import {
 
 test("catalogues specialist models without activating an unconfigured provider", () => {
   assert.ok(AI_MODEL_CATALOG["openai:gpt-6.3-astra"]);
+  assert.ok(AI_MODEL_CATALOG["mistral:mistral-5-nano"]);
   assert.ok(AI_MODEL_CATALOG["anthropic:claude-sonnet-5-5"]);
   assert.ok(AI_MODEL_CATALOG["mistral:mistral-ocr-4.1"]);
   assert.equal(resolveAiRoute("financial_explanation").status, "not_configured");
+});
+
+test("routes high-volume triage to the low-cost Mistral Nano profile", () => {
+  const route = resolveAiRoute("market_triage", ["mistral"]);
+  assert.equal(route.status, "ready");
+  assert.equal(route.selectedKey, "mistral:mistral-5-nano");
 });
 
 test("routes deep financial explanation to the configured primary model", () => {
