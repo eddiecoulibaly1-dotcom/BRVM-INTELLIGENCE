@@ -65,14 +65,18 @@ export function scoreBenchmarkCase(testCase, output) {
     return { caseId: testCase.id, validCase: true, fieldCount: Object.keys(testCase.expected).length, correctFields: 0, incorrectFields: Object.keys(testCase.expected).length, abstentionExpected: false, abstentionCorrect: false, unexpectedFields: 0, accuracy: 0 };
   }
 
-  const expectedEntries = Object.entries(testCase.expected);
+  const expectedEntries = [
+    ...Object.entries(testCase.expected),
+    ["$currency", testCase.currency],
+    ["$unit", testCase.unit],
+  ];
   let correctFields = 0;
   let abstentionExpected = false;
   let abstentionCorrect = false;
   let incorrectFields = 0;
 
   for (const [field, expected] of expectedEntries) {
-    const actual = output.fields?.[field];
+    const actual = field === "$currency" ? output.currency : field === "$unit" ? output.unit : output.fields?.[field];
     if (expected === null) {
       abstentionExpected = true;
       if (actual === null || actual === undefined || actual === "") {
