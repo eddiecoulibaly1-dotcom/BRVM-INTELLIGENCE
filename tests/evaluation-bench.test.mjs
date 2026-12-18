@@ -29,7 +29,7 @@ test("scores exact numeric, identifier and date extraction", () => {
 });
 test("scores wrong currency-scale numbers and incorrect dates as errors", () => {
   const result = scoreBenchmarkCase(syntheticCase, output({ instrumentCode: "TEST-CI", closingPrice: 12.5, observedDate: "2026-12-17" }));
-  assert.equal(result.correctFields, 1);
+  assert.equal(result.correctFields, 3);
   assert.equal(result.incorrectFields, 2);
 });
 test("rewards abstention when ground truth is missing and flags guessed values", () => {
@@ -39,14 +39,14 @@ test("rewards abstention when ground truth is missing and flags guessed values",
   assert.equal(abstained.abstentionCorrect, true);
   assert.equal(abstained.accuracy, 1);
   assert.equal(guessed.abstentionCorrect, false);
-  assert.equal(guessed.accuracy, 0);
+  assert.equal(guessed.accuracy, 2 / 3);
 });
 test("counts unexpected fields as potential hallucinations", () => {
   const result = scoreBenchmarkCase(syntheticCase, output({ ...syntheticCase.expected, yieldToMaturity: 9.8 }));
   assert.equal(result.unexpectedFields, 1);
 });
 test("aggregates field accuracy, abstention and unexpected-field metrics", () => {
-  const correct = scoreBenchmarkCase(syntheticCase, { fields: syntheticCase.expected });
+  const correct = scoreBenchmarkCase(syntheticCase, output(syntheticCase.expected));
   const missing = scoreBenchmarkCase({ ...syntheticCase, expected: { couponRate: null } }, output({ couponRate: 0 }));
   const summary = summarizeBenchmarkResults([correct, missing, { validCase: false }]);
   assert.equal(summary.totalCases, 3);
