@@ -5,10 +5,16 @@
  * reads secrets, computes financial metrics, or emits an investment order.
  */
 export const AI_MODEL_CATALOG = Object.freeze({
+  "mistral:mistral-5-nano": Object.freeze({
+    provider: "mistral",
+    model: "mistral-5-nano",
+    role: "low_cost_triage",
+    capabilities: Object.freeze(["classification", "short_explanations", "structured_output"]),
+  }),
   "openai:gpt-6-luna": Object.freeze({
     provider: "openai",
     model: "gpt-6-luna",
-    role: "low_cost_triage",
+    role: "low_cost_triage_fallback",
     capabilities: Object.freeze(["classification", "short_explanations", "structured_output"]),
   }),
   "openai:gpt-6.3-astra": Object.freeze({
@@ -37,7 +43,7 @@ export const AI_MODEL_CATALOG = Object.freeze({
   }),
   "mistral:mistral-ocr-4.1": Object.freeze({
     provider: "mistral",
-    model: "mistral-ocr-4.1",
+    model: "mistral-ocr-4-1",
     role: "financial_document_ocr",
     capabilities: Object.freeze(["document_ocr", "table_extraction"]),
   }),
@@ -45,8 +51,8 @@ export const AI_MODEL_CATALOG = Object.freeze({
 
 export const AI_TASK_ROUTES = Object.freeze({
   market_triage: Object.freeze({
-    primary: "openai:gpt-6-luna",
-    fallback: "openai:gpt-6.1-terra",
+    primary: "mistral:mistral-5-nano",
+    fallback: "openai:gpt-6-luna",
     purpose: "Classer les publications et router les documents sans produire de recommandation.",
   }),
   financial_explanation: Object.freeze({
