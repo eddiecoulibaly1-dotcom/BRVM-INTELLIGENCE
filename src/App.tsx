@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { createSimulationPortfolio, getSimulationSummary } from "./domain/simulation-portfolio.mjs";
+import { getAiReadinessSummary } from "./domain/ai-model-routing.mjs";
 import { Activity, Bell, BriefcaseBusiness, ChartNoAxesCombined, CircleHelp, Coins, LayoutDashboard, Search, ShieldCheck, Wallet } from "lucide-react";
 
 const instrumentUniverse = [
@@ -20,6 +21,7 @@ function App() {
   const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(n) + " FCFA";
   const portfolio = useMemo(() => createSimulationPortfolio({ initialCapital: capital }), [capital]);
   const portfolioSummary = useMemo(() => getSimulationSummary(portfolio), [portfolio]);
+  const aiReadiness = useMemo(() => getAiReadinessSummary([]), []);
 
   return <div className="shell">
     <aside className="sidebar">
@@ -72,6 +74,20 @@ function App() {
           <p className="data-note">Le portefeuille affiché est initialisé par le moteur métier local. Aucune position n’est créée tant qu’une cotation vérifiée n’est pas disponible.</p>
           <button className="primary-btn" onClick={() => setCapital(500000)}>Réinitialiser à 500 000 FCFA</button>
         </div>
+      </section>
+      <section className="panel ai-panel">
+        <div className="panel-title">
+          <div><span className="eyebrow">INTELLIGENCE ARTIFICIELLE</span><h3>Orchestration multi-modèles</h3></div>
+          <span className="market-status"><i/> IA non connectée</span>
+        </div>
+        <p>Une IA spécialisée par tâche, avec relecture contradictoire. Les calculs financiers restent déterministes ; les modèles expliquent les résultats et signalent les incertitudes.</p>
+        <div className="ai-model-grid">
+          <div><b>GPT-6.3 Astra</b><small>Analyse financière approfondie · non connecté</small></div>
+          <div><b>Claude Sonnet 5.5</b><small>Relecture indépendante · non connecté</small></div>
+          <div><b>GPT-6 Luna</b><small>Triage économique · non connecté</small></div>
+          <div><b>Mistral OCR 4.1</b><small>Extraction des bulletins · non connecté</small></div>
+        </div>
+        <div className="data-note"><CircleHelp size={15}/> {aiReadiness.routes.length} parcours spécialisés définis · aucun secret navigateur · aucun ordre réel activé.</div>
       </section>
       <footer>BRVM INTELLIGENCE <span>Prototype · Données de marché non connectées · Simulation uniquement</span></footer>
     </main>
