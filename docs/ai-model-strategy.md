@@ -8,7 +8,7 @@ Ne pas choisir un modèle unique pour toutes les tâches. Construire une couche 
 
 | Besoin | Modèle de référence | Modèle de secours | Usage |
 |---|---|---|---|
-| Triage et classification | OpenAI GPT-6 Luna | GPT-6.1 Terra | Classer les documents, détecter le type d'instrument, extraire les métadonnées non sensibles |
+| Triage et classification | Mistral 5 Nano | OpenAI GPT-6 Luna | Classer les documents, détecter le type d'instrument, extraire les métadonnées non sensibles |
 | Explication financière complexe | OpenAI GPT-6.3 Astra | Anthropic Claude Fable 5.2 | Expliquer une analyse calculée par le moteur déterministe |
 | Relecture contradictoire | Anthropic Claude Sonnet 5.5 | OpenAI GPT-6.3 Astra | Chercher les contre-arguments, risques omis et hypothèses fragiles |
 | OCR de bulletins et tableaux | Mistral OCR 4.1 | Pas de repli automatique | Extraction de documents ; les chiffres extraits doivent ensuite être validés par code |
@@ -19,7 +19,7 @@ Ne pas choisir un modèle unique pour toutes les tâches. Construire une couche 
 
 - GPT-6.3 Astra : modèle de raisonnement de pointe pour les tâches complexes, la recherche et la synthèse structurée. Tarif standard publié : 8 USD en entrée et 40 USD en sortie par million de tokens.
 - GPT-6.1 Terra : compromis de raisonnement et de coût ; 1 USD en entrée et 5 USD en sortie.
-- GPT-6 Luna : triage économique ; 0,10 USD en entrée et 0,50 USD en sortie.
+- GPT-6 Luna : modèle de secours pour le triage ; 0,10 USD en entrée et 0,50 USD en sortie.
 - Structured Outputs et appels d'outils permettent de contraindre les réponses à un schéma vérifiable.
 
 ### Anthropic
@@ -36,7 +36,8 @@ Ne pas choisir un modèle unique pour toutes les tâches. Construire une couche 
 
 ### Mistral
 
-- Mistral 5 Nano et Mistral 5 Flash sont des candidats économiques pour le triage à volume élevé.
+- Mistral 5 Nano est retenu pour le triage à volume élevé : 0,105 USD en entrée et 0,30 USD en sortie, avec prise en charge de l’appel d’outils et des sorties structurées. Il est actuellement en Public Preview ; son statut devra être revérifié avant activation.
+- Mistral 5 Flash est un autre candidat à évaluer pour les tâches nécessitant davantage de capacité.
 - Mistral OCR 4.1 est adapté à l'extraction de tableaux et documents ; tarif publié : 4 USD pour 1 000 pages.
 - Le code conserve un profil OCR spécialisé. Il ne transforme jamais une extraction OCR en donnée financière vérifiée sans contrôles complémentaires.
 
