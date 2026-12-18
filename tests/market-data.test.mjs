@@ -42,3 +42,23 @@ test("freshness requires an explicit age policy", () => {
   assert.equal(isObservationFresh(validObservation, { now }), false);
   assert.equal(isObservationFresh(validObservation, { now, maxAgeMs: 30 * 60 * 1000 }), false);
 });
+
+test("rejects impossible calendar dates instead of normalizing them", () => {
+  const observation = { ...validObservation, observedAt: "2026-02-30T10:00:00.000Z" };
+  assert.ok(validateMarketObservation(observation).errors.includes("observed_at_must_be_iso_date"));
+});
+
+test("rejects timestamps without an explicit UTC timezone", () => {
+  const observation = { ...validObservation, observedAt: "2026-12-18T10:00:00" };
+  assert.ok(validateMarketObservation(observation).errors.includes("observed_at_must_be_iso_date"));
+});
+
+test("rejects source URLs containing embedded credentials", () => {
+  const observation = { ...validObservation, source: { name: "Source", url: "https://user:pass@example.org/data" } };
+  assert.ok(validateMarketObservation(observation).errors.includes("source_url_credentials_or_host_invalid"));
+});
+
+test("accepts a valid date-only observation", () => {
+  const observation = { ...validObservation, observedAt: "2026-12-18" };
+  assert.equal(validateMarketObservation(observation).valid, true);
+});
