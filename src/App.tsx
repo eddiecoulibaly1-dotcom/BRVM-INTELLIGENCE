@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { createSimulationPortfolio, getSimulationSummary } from "./domain/simulation-portfolio.mjs";
 import { Activity, Bell, BriefcaseBusiness, ChartNoAxesCombined, CircleHelp, Coins, LayoutDashboard, Search, ShieldCheck, Wallet } from "lucide-react";
 
 const instrumentUniverse = [
@@ -17,6 +18,8 @@ function App() {
     [query]
   );
   const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(n) + " FCFA";
+  const portfolio = useMemo(() => createSimulationPortfolio({ initialCapital: capital }), [capital]);
+  const portfolioSummary = useMemo(() => getSimulationSummary(portfolio), [portfolio]);
 
   return <div className="shell">
     <aside className="sidebar">
@@ -65,6 +68,8 @@ function App() {
           <input className="range" type="range" min="100000" max="5000000" step="50000" value={capital} onChange={e => setCapital(Number(e.target.value))}/>
           <div className="range-labels"><span>100 000</span><span>5 000 000 FCFA</span></div>
           <div className="allocation"><div><span>Profil</span><b>Équilibré</b></div><div><span>Ordres réels</span><b>Non activés</b></div></div>
+          <div className="allocation"><div><span>Trésorerie virtuelle</span><b>{fmt(portfolioSummary.cash)}</b></div><div><span>Montant investi</span><b>{fmt(portfolioSummary.invested)}</b></div></div>
+          <p className="data-note">Le portefeuille affiché est initialisé par le moteur métier local. Aucune position n’est créée tant qu’une cotation vérifiée n’est pas disponible.</p>
           <button className="primary-btn" onClick={() => setCapital(500000)}>Réinitialiser à 500 000 FCFA</button>
         </div>
       </section>
