@@ -56,3 +56,17 @@ Consultation documentaire effectuée le 18/12/2026. Ces références enrichissen
 ### Prochaine étape d'ingestion sûre
 
 Créer des cas d'évaluation versionnés à partir des PDF officiels avec double vérification des nombres, unités, dates et codes ISIN. Conserver l'URL source, le titre du document, la date de publication, la date d'observation, la page et la méthode d'extraction. Tant que cette validation n'est pas faite, ces références servent à la recherche et à la préparation du corpus, pas à alimenter le portefeuille ou les signaux d'investissement.
+
+
+## Renforcement du contrôle de confiance — 18 décembre 2026
+
+Le validateur de données impose désormais un format de date strict : date ISO réelle ou horodatage UTC explicite. Les dates calendaires impossibles (par exemple le 30 février) et les horodatages sans fuseau sont rejetés. Les URL de provenance HTTPS contenant des identifiants intégrés sont également refusées.
+
+Ces contrôles vérifient la structure, pas l'authenticité d'une observation. Le statut `verified` doit toujours être attribué par un processus d'ingestion contrôlé ; il ne peut pas être déduit du seul fait qu'une URL officielle existe.
+
+### Publications consultées le 18 décembre 2026
+
+- BRVM, page des bulletins officiels : https://www.brvm.org/fr/bulletins-officiels-de-la-cote
+- UMOA-Titres, compte rendu d'adjudication de Côte d'Ivoire du 15 décembre 2026 : https://umoatitres.org/wp-content/uploads/2026/10/Compte-Rendu-CI-ES-15.12.2026.pdf
+
+La séance BRVM du 18 décembre 2026 était fermée lors de la consultation de la page officielle. Les valeurs de l'écran de marché ne sont pas recopiées dans le dépôt par cette tranche : le connecteur de collecte et son contrôle de provenance restent à construire.
