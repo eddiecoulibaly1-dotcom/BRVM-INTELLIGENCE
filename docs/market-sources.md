@@ -32,3 +32,27 @@ Aucun endpoint machine-to-machine authentifié, contrat de flux, clé ou autoris
 
 Les pages officielles Actions, Obligations, OPCVM et Bulletins étaient accessibles lors de la vérification. Les pages de cours affichaient des horodatages intrajournaliers distincts. Ces constats confirment l'existence des points de consultation, pas la disponibilité d'un flux API, la stabilité de leur structure ou le droit de les aspirer.
 
+
+
+## Références publiques vérifiées — 18 décembre 2026
+
+Consultation documentaire effectuée le 18/12/2026. Ces références enrichissent le registre de sources ; elles ne constituent pas un connecteur de données temps réel.
+
+| Domaine | Document / page | Date de référence | Usage autorisé dans le MVP |
+| --- | --- | --- | --- |
+| Actions BRVM | [Bulletin officiel du 17 décembre 2026](https://bfin.brvm.org/boc/BOC_JOUR/BOC_20261217.pdf) | 17/12/2026 | Pièce primaire datée pour construire des cas d'extraction et vérifier les champs de clôture. |
+| Marché BRVM | [Page officielle du marché](https://www.brvm.org/fr/marche/bulletin-officiel-de-la-cote) | Séance du 18/12/2026, affichage différé | Consultation ponctuelle uniquement ; conserver le statut différé et l'heure de consultation. |
+| Avis BRVM | [Avis et publications](https://www.brvm.org/fr/marche/avis-et-publications/avis) | Page consultée le 18/12/2026 | Détecter les annonces d'admission, première cotation, suspension, radiation et opérations sur titres. |
+| BAT/OAT UMOA | [Compte rendu adjudication Côte d'Ivoire du 15/12/2026](https://umoatitres.org/wp-content/uploads/2026/10/Compte-Rendu-CI-ES-15.12.2026.pdf) | Adjudication 15/12/2026 ; valeur 16/12/2026 | Document primaire pour extraction des caractéristiques, ISIN, maturités, montants et résultats ; chaque champ doit être contrôlé dans le PDF. |
+| BAT/OAT UMOA | [Fiche émission simultanée Côte d'Ivoire](https://umoatitres.org/emission/emission-simultanee-de-bons-et-dobligations-du-tresor-de-la-cote-divoire-du-15-12-2026/) | Opération 15/12/2026 | Métadonnées de l'émission ; ne pas confondre taux facial des OAT et rendement à échéance. |
+
+### Observations de qualité et limites
+
+- Le bulletin BRVM du 17/12/2026 est une source primaire téléchargeable ; la page du marché du 18/12/2026 affichait des informations différées lors de la consultation. Une capture d'écran ou une valeur extraite de la page ne doit donc pas être étiquetée « clôture officielle » sans vérifier le bulletin correspondant.
+- La fiche UMOA-Titres confirme une émission ivoirienne de 100 milliards FCFA mise en adjudication le 15/12/2026, avec un BAT à 12 mois et trois OAT à 36, 60 et 84 mois. Les taux faciaux annoncés pour les OAT sont respectivement 5,20 %, 5,45 % et 5,70 %. Ces taux ne sont pas des rendements garantis pour un achat secondaire.
+- Le compte rendu PDF est la pièce à privilégier pour les résultats effectifs d'adjudication. Ne pas compléter les taux de rendement, taux de couverture ou montants retenus à partir de la seule fiche de présentation.
+- Aucun de ces liens ne prouve l'existence d'une API ouverte, d'un droit d'aspiration automatisée ou d'une licence de redistribution des données. Les adaptateurs restent en état `not_connected`.
+
+### Prochaine étape d'ingestion sûre
+
+Créer des cas d'évaluation versionnés à partir des PDF officiels avec double vérification des nombres, unités, dates et codes ISIN. Conserver l'URL source, le titre du document, la date de publication, la date d'observation, la page et la méthode d'extraction. Tant que cette validation n'est pas faite, ces références servent à la recherche et à la préparation du corpus, pas à alimenter le portefeuille ou les signaux d'investissement.
