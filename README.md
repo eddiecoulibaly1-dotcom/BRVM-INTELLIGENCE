@@ -20,6 +20,14 @@ Plateforme d’analyse des marchés financiers de la BRVM et de l’UEMOA : acti
 5. Le simulateur est virtuel : aucun ordre réel n'est transmis.
 6. Les recommandations sont des aides à l'analyse, pas des garanties de performance.
 
+## Garde-fou sur les données de marché
+
+Le module `src/domain/market-data.mjs` constitue la première frontière de confiance pour les observations de marché. Il vérifie le type d'instrument, une valeur positive, la devise XOF, la date d'observation, une source nommée avec URL HTTPS et l'état de vérification.
+
+Une observation n'est admissible aux calculs que si elle est structurellement valide **et** marquée `verified` par un processus d'ingestion de confiance. La simple présence d'une URL ne prouve pas l'authenticité de la donnée. Le contrôle de fraîcheur exige une durée maximale explicite fournie par l'appelant : aucune durée universelle n'est imposée aux marchés qui peuvent être fermés ou publier à des rythmes différents.
+
+Aucun connecteur de cotations authentifiées n'est encore branché. Le module ne crée aucune cotation et n'alimente pas encore l'écran avec des données de marché réelles.
+
 ## Démarrage local
 
 ```bash
@@ -27,18 +35,21 @@ npm install
 npm run dev
 ```
 
-Build de production :
+## Vérifications
 
 ```bash
+npm test
+npm run typecheck
 npm run build
 ```
 
 ## État du projet
 
-Le premier écran est un prototype d'interface. Les chiffres de démonstration ne sont **pas** des cours BRVM et ne doivent pas servir à prendre une décision d'investissement. Les connexions aux sources de marché, le moteur de calcul et la validation des données restent à intégrer.
+Le premier écran reste un prototype d'interface. Les chiffres de démonstration ne sont **pas** des cours BRVM et ne doivent pas servir à prendre une décision d'investissement. Les connexions aux sources de marché, le moteur de calcul et les parcours complets restent à intégrer.
 
 ## Stack initiale
 
 - React + TypeScript + Vite
+- Tests du domaine avec le runner natif Node.js
 - Déploiement Preview prévu sur Vercel
 - Moteur financier déterministe avant toute couche d'explication IA
