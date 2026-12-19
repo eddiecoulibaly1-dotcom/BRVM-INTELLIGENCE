@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { createSimulationPortfolio, getSimulationSummary } from "./domain/simulation-portfolio.mjs";
 import { getAiReadinessSummary } from "./domain/ai-model-routing.mjs";
+import { BRVM_BOC_2026_12_18, validateBrvmBulletinSnapshot } from "./domain/brvm-bulletin-snapshot.mjs";
 import { Activity, Bell, BriefcaseBusiness, ChartNoAxesCombined, CircleHelp, Coins, LayoutDashboard, Search, ShieldCheck, Wallet } from "lucide-react";
 
 const instrumentUniverse = [
@@ -22,6 +23,7 @@ function App() {
   const portfolio = useMemo(() => createSimulationPortfolio({ initialCapital: capital }), [capital]);
   const portfolioSummary = useMemo(() => getSimulationSummary(portfolio), [portfolio]);
   const aiReadiness = useMemo(() => getAiReadinessSummary([]), []);
+  const bulletinStatus = useMemo(() => validateBrvmBulletinSnapshot(BRVM_BOC_2026_12_18), []);
 
   return <div className="shell">
     <aside className="sidebar">
@@ -54,6 +56,13 @@ function App() {
         <article className="metric"><div className="metric-head"><span>Univers couvert</span><ChartNoAxesCombined size={17}/></div><strong>BRVM · UEMOA</strong><small>5 catégories d’instruments prévues</small></article>
       </section>
 
+      <section className="panel market-panel index-snapshot">
+        <div className="panel-title"><div><span className="eyebrow">PUBLICATION OFFICIELLE · BOC N°{BRVM_BOC_2026_12_18.bulletinNumber}</span><h3>Indices BRVM — clôture documentée</h3></div><span className="market-status"><i/> Historique vérifié</span></div>
+        <p className="data-note">Séance du {new Date(BRVM_BOC_2026_12_18.observedDate + "T00:00:00Z").toLocaleDateString("fr-FR", { timeZone: "UTC" })} · Source : {BRVM_BOC_2026_12_18.source.name}. Ces niveaux ne sont pas des cotations en temps réel.</p>
+        {bulletinStatus.valid ? <div className="metrics">{BRVM_BOC_2026_12_18.indices.map(index => <article className="metric" key={index.code}><div className="metric-head"><span>{index.label}</span><ChartNoAxesCombined size={17}/></div><strong>{new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(index.close)} pts</strong><small>Jour {index.dailyChangePct > 0 ? "+" : ""}{index.dailyChangePct.toFixed(2)} % · Année {index.annualChangePct > 0 ? "+" : ""}{index.annualChangePct.toFixed(2)} %</small></article>)}</div> : <div className="data-note">Le relevé documentaire n'a pas passé les contrôles de validation.</div>}
+        <div className="data-note"><a href={BRVM_BOC_2026_12_18.source.url} target="_blank" rel="noreferrer">Consulter le bulletin officiel n°{BRVM_BOC_2026_12_18.bulletinNumber}</a> · Publication du {BRVM_BOC_2026_12_18.source.publishedDate} · Flux temps réel : non connecté.</div>
+      </section>
+
       <section className="content-grid">
         <div className="panel market-panel">
           <div className="panel-title"><div><span className="eyebrow">UNIVERS D’INVESTISSEMENT</span><h3>Catalogue des instruments</h3></div><label className="search"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Rechercher une catégorie"/></label></div>
@@ -81,13 +90,7 @@ function App() {
           <span className="market-status"><i/> IA non connectée</span>
         </div>
         <p>Une IA spécialisée par tâche, avec relecture contradictoire. Les calculs financiers restent déterministes ; les modèles expliquent les résultats et signalent les incertitudes.</p>
-        <div className="ai-model-grid">
-          <div><b>GPT-6.3 Astra</b><small>Analyse financière approfondie · non connecté</small></div>
-          <div><b>Claude Sonnet 5.5</b><small>Relecture indépendante · non connecté</small></div>
-          <div><b>GPT-6 Luna</b><small>Triage économique · non connecté</small></div>
-          <div><b>Mistral OCR 4.1</b><small>Extraction des bulletins · non connecté</small></div>
-        </div>
-        <div className="data-note"><CircleHelp size={15}/> {aiReadiness.routes.length} parcours spécialisés définis · aucun secret navigateur · aucun ordre réel activé.</div>
+        <div className="data-note"><CircleHelp size={15}/> {aiReadiness.routes.length} parcours d'analyse configurés dans le code. Aucun fournisseur IA ni modèle externe n'est actuellement connecté ; aucune réponse générée n'est présentée comme une analyse réelle.</div>
       </section>
       <footer>BRVM INTELLIGENCE <span>Prototype · Données de marché non connectées · Simulation uniquement</span></footer>
     </main>
