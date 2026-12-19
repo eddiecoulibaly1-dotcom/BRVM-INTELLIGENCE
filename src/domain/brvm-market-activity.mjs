@@ -33,7 +33,7 @@ export function validateBrvmMarketActivity(snapshot) {
   const errors = [];
   if (!snapshot || snapshot.status !== "verified_document_snapshot") errors.push("invalid_document_status");
   if (snapshot?.liveFeedConnected !== false) errors.push("snapshot_must_not_claim_live_feed");
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(snapshot?.observedDate ?? "")) errors.push("invalid_observed_date");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(snapshot?.observedDate ?? "")) errors.push("invalid_observed_date");
   if (!snapshot?.source?.url?.startsWith("https://")) errors.push("https_source_required");
   if (!Number.isInteger(snapshot?.bulletinNumber) || snapshot.bulletinNumber <= 0) errors.push("invalid_bulletin_number");
   for (const market of ["equities", "bonds"]) {
