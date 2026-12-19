@@ -4,6 +4,7 @@ import { getAiReadinessSummary } from "./domain/ai-model-routing.mjs";
 import { BRVM_BOC_2026_12_18, validateBrvmBulletinSnapshot } from "./domain/brvm-bulletin-snapshot.mjs";
 import { BRVM_INDEX_HISTORY } from "./domain/brvm-index-history.mjs";
 import { BRVM_MARKET_ACTIVITY_2026_12_17, validateBrvmMarketActivity } from "./domain/brvm-market-activity.mjs";
+import { BRVM_MARKET_TOTALS_2026_12_18, validateBrvmMarketTotals } from "./domain/brvm-market-totals.mjs";
 import { Activity, Bell, BriefcaseBusiness, ChartNoAxesCombined, CircleHelp, Coins, LayoutDashboard, Search, ShieldCheck, Wallet } from "lucide-react";
 
 const instrumentUniverse = [
@@ -27,6 +28,7 @@ function App() {
   const aiReadiness = useMemo(() => getAiReadinessSummary([]), []);
   const bulletinStatus = useMemo(() => validateBrvmBulletinSnapshot(BRVM_BOC_2026_12_18), []);
   const marketActivityStatus = useMemo(() => validateBrvmMarketActivity(BRVM_MARKET_ACTIVITY_2026_12_17), []);
+  const marketTotalsStatus = useMemo(() => validateBrvmMarketTotals(BRVM_MARKET_TOTALS_2026_12_18), []);
 
   return <div className="shell">
     <aside className="sidebar">
@@ -93,6 +95,19 @@ function App() {
       </section>
 
       ) : <section className="panel"><p className="data-note">Les indicateurs d’activité ne passent pas les contrôles de cohérence.</p></section>}
+
+            {marketTotalsStatus.valid ? (
+<section className="panel market-panel">
+        <div className="panel-title"><div><span className="eyebrow">ACTIVITÉ GLOBALE · BOC N°242</span><h3>Vue d’ensemble des marchés</h3></div><span className="market-status"><i/> Séance du 18/12/2026</span></div>
+        <p className="data-note">Totaux publiés en page 1 du bulletin officiel. Les montants sont conservés au niveau agrégé : aucune ventilation non publiée n’est estimée.</p>
+        <div className="metrics">
+          <article className="metric"><div className="metric-head"><span>Valeur totale des transactions</span><Activity size={17}/></div><strong>{new Intl.NumberFormat("fr-FR").format(BRVM_MARKET_TOTALS_2026_12_18.transactionValueXof)} FCFA</strong><small>Marché global · séance documentée</small></article>
+          <article className="metric"><div className="metric-head"><span>Capitalisation actions</span><Coins size={17}/></div><strong>{new Intl.NumberFormat("fr-FR").format(BRVM_MARKET_TOTALS_2026_12_18.equityCapitalizationXof)} FCFA</strong><small>Marché actions · clôture</small></article>
+          <article className="metric"><div className="metric-head"><span>Capitalisation obligations</span><Coins size={17}/></div><strong>{new Intl.NumberFormat("fr-FR").format(BRVM_MARKET_TOTALS_2026_12_18.bondCapitalizationXof)} FCFA</strong><small>Marché obligataire · clôture</small></article>
+        </div>
+        <div className="data-note"><a href={BRVM_MARKET_TOTALS_2026_12_18.source.url} target="_blank" rel="noreferrer">Consulter le BOC n°242, page {BRVM_MARKET_TOTALS_2026_12_18.source.page} ↗</a> · Flux temps réel : non connecté.</div>
+      </section>
+      ) : <section className="panel"><p className="data-note">Les totaux du bulletin n°242 n’ont pas passé les contrôles de validation.</p></section>}
 
       <section className="content-grid">
         <div className="panel market-panel">
