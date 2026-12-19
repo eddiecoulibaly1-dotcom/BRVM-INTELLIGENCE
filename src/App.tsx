@@ -6,6 +6,7 @@ import { BRVM_INDEX_HISTORY } from "./domain/brvm-index-history.mjs";
 import { BRVM_MARKET_ACTIVITY_2026_12_17, validateBrvmMarketActivity } from "./domain/brvm-market-activity.mjs";
 import { BRVM_MARKET_TOTALS_2026_12_18, validateBrvmMarketTotals } from "./domain/brvm-market-totals.mjs";
 import { BRVM_MARKET_LEADERS_2026_12_18, validateBrvmMarketLeaders } from "./domain/brvm-market-leaders.mjs";
+import { UMOA_CI_ADJUDICATION_2026_12_15 } from "./domain/umoa-adjudication-fixtures.mjs";
 import { Activity, Bell, BriefcaseBusiness, ChartNoAxesCombined, CircleHelp, Coins, LayoutDashboard, Search, ShieldCheck, Wallet } from "lucide-react";
 
 const instrumentUniverse = [
@@ -122,6 +123,22 @@ function App() {
         <div className="data-note"><a href={BRVM_MARKET_LEADERS_2026_12_18.source.url} target="_blank" rel="noreferrer">Bulletin officiel n°{BRVM_MARKET_LEADERS_2026_12_18.bulletinNumber}, page {BRVM_MARKET_LEADERS_2026_12_18.source.page} ↗</a> · Source publiée le {BRVM_MARKET_LEADERS_2026_12_18.source.publishedDate} · Flux continu non connecté.</div>
       </section>
       ) : <section className="panel"><p className="data-note">Le palmarès BRVM n’a pas passé les contrôles de provenance.</p></section>}
+
+      <section className="panel market-panel">
+        <div className="panel-title"><div><span className="eyebrow">RADAR SOUVERAIN · ADJUDICATION PRIMAIRE</span><h3>Bons et obligations du Trésor — Côte d’Ivoire</h3></div><span className="market-status"><i/> Document officiel vérifié</span></div>
+        <p className="data-note">Adjudication du 15/12/2026 · Date de valeur 16/12/2026. Les taux ci-dessous sont des rendements moyens pondérés d’adjudication primaire lorsqu’ils sont publiés : ils ne constituent ni des rendements secondaires actuels, ni des prix négociables.</p>
+        <div className="table-wrap"><table><thead><tr><th>INSTRUMENT / ISIN</th><th>ÉCHÉANCE</th><th>TAUX FACIAL</th><th>RENDEMENT ADJUGÉ</th><th>MONTANT RETENU</th></tr></thead><tbody>
+          {UMOA_CI_ADJUDICATION_2026_12_15.issues.map(issue => <tr key={issue.isin}>
+            <td><b>{issue.type} · {issue.tenorLabel}</b><small>{issue.isin}</small></td>
+            <td>{new Date(issue.maturityDate + "T00:00:00Z").toLocaleDateString("fr-FR", { timeZone: "UTC" })}</td>
+            <td>{issue.couponRatePercent == null ? "Non applicable / non publié" : issue.couponRatePercent.toFixed(2) + " %"}</td>
+            <td>{issue.weightedAverageYieldPercent == null ? "Non publié" : issue.weightedAverageYieldPercent.toFixed(2) + " %"}<small>Adjudication primaire</small></td>
+            <td>{new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(issue.acceptedMillionsXof)} M FCFA</td>
+          </tr>)}
+        </tbody></table></div>
+        <div className="data-note">Les soumissions retenues ne sont pas une disponibilité actuelle à l’achat. Les rendements absents restent non disponibles. Source : UMOA-Titres, compte rendu d’adjudication du 15 décembre 2026.</div>
+        <div className="data-note"><a href={UMOA_CI_ADJUDICATION_2026_12_15.source.url} target="_blank" rel="noreferrer">Consulter le compte rendu officiel UMOA-Titres ↗</a> · Données documentaires historiques · Marché secondaire non connecté.</div>
+      </section>
 
       <section className="content-grid">
         <div className="panel market-panel">
