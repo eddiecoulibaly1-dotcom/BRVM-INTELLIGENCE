@@ -35,25 +35,35 @@ export function validateBrvmMarketLeaders(snapshot) {
   if (!snapshot || snapshot.status !== "verified_document_snapshot") errors.push("document_status_invalid");
   if (snapshot?.liveFeedConnected !== false) errors.push("live_feed_must_not_be_claimed");
   if (snapshot?.currency !== "XOF") errors.push("currency_must_be_XOF");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(snapshot?.observedDate ?? "")) errors.push("observed_date_invalid");
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(snapshot?.observedDate ?? "")) errors.push("observed_date_invalid");
   if (snapshot?.source?.publishedDate !== snapshot?.observedDate) errors.push("source_date_mismatch");
+  if (!Number.isInteger(snapshot?.source?.page) || snapshot.source.page < 1) errors.push("source_page_invalid");
   try {
     const url = new URL(snapshot?.source?.url);
     if (url.protocol !== "https:" || url.hostname !== "bfin.brvm.org") errors.push("official_source_required");
   } catch { errors.push("source_url_invalid"); }
+
+  const allSymbols = new Set();
   for (const side of ["top", "bottom"]) {
     const rows = snapshot?.[side];
     if (!Array.isArray(rows) || rows.length !== 5) {
       errors.push(side + "_must_contain_five_rows");
       continue;
     }
-    const symbols = new Set();
+    let previous = side === "top" ? Infinity : -Infinity;
     for (const row of rows) {
-      if (typeof row?.symbol !== "string" || !row.symbol) errors.push("symbol_required");
-      else if (symbols.has(row.symbol)) errors.push("duplicate_symbol");
-      else symbols.add(row.symbol);
+      if (typeof row?.symbol !== "string" || !row.symbol.trim()) errors.push("symbol_required");
+      else if (allSymbols.has(row.symbol)) errors.push("duplicate_symbol_across_lists");
+      else allSymbols.add(row.symbol);
       if (!Number.isSafeInteger(row?.closeXof) || row.closeXof <= 0) errors.push("close_invalid");
       if (!Number.isFinite(row?.dailyChangePct)) errors.push("daily_change_invalid");
+      else {
+        if (side === "top" && row.dailyChangePct <= 0) errors.push("top_change_must_be_positive");
+        if (side === "bottom" && row.dailyChangePct >= 0) errors.push("bottom_change_must_be_negative");
+        if (side === "top" && row.dailyChangePct > previous) errors.push("top_not_sorted_descending");
+        if (side === "bottom" && row.dailyChangePct < previous) errors.push("bottom_not_sorted_ascending");
+        previous = row.dailyChangePct;
+      }
     }
   }
   return Object.freeze({ valid: errors.length === 0, errors: Object.freeze(errors) });
