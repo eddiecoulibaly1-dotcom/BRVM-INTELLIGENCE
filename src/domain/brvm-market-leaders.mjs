@@ -35,7 +35,7 @@ export function validateBrvmMarketLeaders(snapshot) {
   if (!snapshot || snapshot.status !== "verified_document_snapshot") errors.push("document_status_invalid");
   if (snapshot?.liveFeedConnected !== false) errors.push("live_feed_must_not_be_claimed");
   if (snapshot?.currency !== "XOF") errors.push("currency_must_be_XOF");
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(snapshot?.observedDate ?? "")) errors.push("observed_date_invalid");
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(snapshot?.observedDate ?? "")) errors.push("observed_date_invalid");
   if (snapshot?.source?.publishedDate !== snapshot?.observedDate) errors.push("source_date_mismatch");
   if (!Number.isInteger(snapshot?.source?.page) || snapshot.source.page < 1) errors.push("source_page_invalid");
   try {
