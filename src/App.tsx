@@ -5,6 +5,7 @@ import { BRVM_BOC_2026_12_18, validateBrvmBulletinSnapshot } from "./domain/brvm
 import { BRVM_INDEX_HISTORY } from "./domain/brvm-index-history.mjs";
 import { BRVM_MARKET_ACTIVITY_2026_12_17, validateBrvmMarketActivity } from "./domain/brvm-market-activity.mjs";
 import { BRVM_MARKET_TOTALS_2026_12_18, validateBrvmMarketTotals } from "./domain/brvm-market-totals.mjs";
+import { BRVM_MARKET_LEADERS_2026_12_18, validateBrvmMarketLeaders } from "./domain/brvm-market-leaders.mjs";
 import { Activity, Bell, BriefcaseBusiness, ChartNoAxesCombined, CircleHelp, Coins, LayoutDashboard, Search, ShieldCheck, Wallet } from "lucide-react";
 
 const instrumentUniverse = [
@@ -29,6 +30,7 @@ function App() {
   const bulletinStatus = useMemo(() => validateBrvmBulletinSnapshot(BRVM_BOC_2026_12_18), []);
   const marketActivityStatus = useMemo(() => validateBrvmMarketActivity(BRVM_MARKET_ACTIVITY_2026_12_17), []);
   const marketTotalsStatus = useMemo(() => validateBrvmMarketTotals(BRVM_MARKET_TOTALS_2026_12_18), []);
+  const marketLeadersStatus = useMemo(() => validateBrvmMarketLeaders(BRVM_MARKET_LEADERS_2026_12_18), []);
 
   return <div className="shell">
     <aside className="sidebar">
@@ -108,6 +110,18 @@ function App() {
         <div className="data-note"><a href={BRVM_MARKET_TOTALS_2026_12_18.source.url} target="_blank" rel="noreferrer">Consulter le BOC n°242, page {BRVM_MARKET_TOTALS_2026_12_18.source.page} ↗</a> · Flux temps réel : non connecté.</div>
       </section>
       ) : <section className="panel"><p className="data-note">Les totaux du bulletin n°242 n’ont pas passé les contrôles de validation.</p></section>}
+
+      {marketLeadersStatus.valid ? (
+      <section className="panel market-panel">
+        <div className="panel-title"><div><span className="eyebrow">PALMARÈS DOCUMENTAIRE · BOC N°{BRVM_MARKET_LEADERS_2026_12_18.bulletinNumber}</span><h3>Valeurs les plus et moins performantes</h3></div><span className="market-status"><i/> Clôture du 18/12/2026</span></div>
+        <p className="data-note">Cours de clôture et variations reproduits du bulletin officiel, page 2. Photographie historique, non assimilable à une cotation temps réel ni à une recommandation.</p>
+        <div className="content-grid">
+          <div><h4>Top 5</h4><div className="table-wrap"><table><thead><tr><th>SYMBOLE</th><th>CLÔTURE</th><th>VARIATION</th></tr></thead><tbody>{BRVM_MARKET_LEADERS_2026_12_18.top.map(row => <tr key={row.symbol}><td><b>{row.symbol}</b></td><td>{new Intl.NumberFormat("fr-FR").format(row.closeXof)} FCFA</td><td>{row.dailyChangePct > 0 ? "+" : ""}{row.dailyChangePct.toFixed(2)} %</td></tr>)}</tbody></table></div></div>
+          <div><h4>Flop 5</h4><div className="table-wrap"><table><thead><tr><th>SYMBOLE</th><th>CLÔTURE</th><th>VARIATION</th></tr></thead><tbody>{BRVM_MARKET_LEADERS_2026_12_18.bottom.map(row => <tr key={row.symbol}><td><b>{row.symbol}</b></td><td>{new Intl.NumberFormat("fr-FR").format(row.closeXof)} FCFA</td><td>{row.dailyChangePct.toFixed(2)} %</td></tr>)}</tbody></table></div></div>
+        </div>
+        <div className="data-note"><a href={BRVM_MARKET_LEADERS_2026_12_18.source.url} target="_blank" rel="noreferrer">Bulletin officiel n°{BRVM_MARKET_LEADERS_2026_12_18.bulletinNumber}, page {BRVM_MARKET_LEADERS_2026_12_18.source.page} ↗</a> · Source publiée le {BRVM_MARKET_LEADERS_2026_12_18.source.publishedDate} · Flux continu non connecté.</div>
+      </section>
+      ) : <section className="panel"><p className="data-note">Le palmarès BRVM n’a pas passé les contrôles de provenance.</p></section>}
 
       <section className="content-grid">
         <div className="panel market-panel">
