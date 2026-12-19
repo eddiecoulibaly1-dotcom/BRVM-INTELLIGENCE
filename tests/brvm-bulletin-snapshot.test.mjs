@@ -25,3 +25,8 @@ test("rejects duplicate indices, non-finite values and invalid close", () => {
   const badClose = { ...BRVM_BOC_2026_12_18, indices: [{ ...BRVM_BOC_2026_12_18.indices[0], close: 0 }] };
   assert.equal(validateBrvmBulletinSnapshot(badClose).valid, false);
 });
+
+test("rejects impossible calendar dates instead of accepting shape-only ISO strings", () => {
+  const impossible = { ...BRVM_BOC_2026_12_18, observedDate: "2026-02-30" };
+  assert.equal(validateBrvmBulletinSnapshot(impossible).valid, false);
+});
