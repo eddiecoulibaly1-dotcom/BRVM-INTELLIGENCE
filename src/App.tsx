@@ -5,7 +5,6 @@ import { BRVM_BOC_2026_12_18, validateBrvmBulletinSnapshot } from "./domain/brvm
 import { BRVM_INDEX_HISTORY } from "./domain/brvm-index-history.mjs";
 import { BRVM_MARKET_ACTIVITY_2026_12_17, validateBrvmMarketActivity } from "./domain/brvm-market-activity.mjs";
 import { BRVM_MARKET_TOTALS_2026_12_18, validateBrvmMarketTotals } from "./domain/brvm-market-totals.mjs";
-import { UMOA_CI_ADJUDICATION_2026_12_15 } from "./domain/umoa-adjudication-fixtures.mjs";
 import { Activity, Bell, BriefcaseBusiness, ChartNoAxesCombined, CircleHelp, Coins, LayoutDashboard, Search, ShieldCheck, Wallet } from "lucide-react";
 
 const instrumentUniverse = [
@@ -109,29 +108,6 @@ function App() {
         <div className="data-note"><a href={BRVM_MARKET_TOTALS_2026_12_18.source.url} target="_blank" rel="noreferrer">Consulter le BOC n°242, page {BRVM_MARKET_TOTALS_2026_12_18.source.page} ↗</a> · Flux temps réel : non connecté.</div>
       </section>
       ) : <section className="panel"><p className="data-note">Les totaux du bulletin n°242 n’ont pas passé les contrôles de validation.</p></section>}
-
-
-      <section className="panel market-panel">
-        <div className="panel-title"><div><span className="eyebrow">UMOA-TITRES · ADJUDICATION DU 15/12/2026</span><h3>Radar souverain — Côte d’Ivoire</h3></div><span className="market-status"><i/> Résultats documentés</span></div>
-        <p className="data-note">Caractéristiques d’émission et résultats primaires publiés par UMOA-Titres. Ils ne représentent ni des cours secondaires, ni une disponibilité à l’achat.</p>
-        <div className="metrics">
-          <article className="metric"><div className="metric-head"><span>Montant proposé</span><Coins size={17}/></div><strong>{new Intl.NumberFormat("fr-FR").format(UMOA_CI_ADJUDICATION_2026_12_15.global.bidsMillionsXof)} M FCFA</strong><small>Soumissions globales</small></article>
-          <article className="metric"><div className="metric-head"><span>Montant retenu</span><ShieldCheck size={17}/></div><strong>{new Intl.NumberFormat("fr-FR").format(UMOA_CI_ADJUDICATION_2026_12_15.global.acceptedMillionsXof)} M FCFA</strong><small>Résultat global publié</small></article>
-          <article className="metric"><div className="metric-head"><span>Couverture</span><Activity size={17}/></div><strong>{UMOA_CI_ADJUDICATION_2026_12_15.global.coveragePercent.toLocaleString("fr-FR")} %</strong><small>Soumissions / montant mis en adjudication</small></article>
-        </div>
-        <div className="table-wrap"><table><thead><tr><th>INSTRUMENT / ISIN</th><th>ÉCHÉANCE</th><th>NOMINAL</th><th>COUPON ANNONCÉ</th><th>RETENU (M FCFA)</th><th>RENDEMENT MOYEN ADJUDICATION</th></tr></thead><tbody>
-          {UMOA_CI_ADJUDICATION_2026_12_15.issues.map(issue => <tr key={issue.isin}>
-            <td><b>{issue.type} · {issue.tenorLabel}</b><small>{issue.isin}</small></td>
-            <td>{new Date(issue.maturityDate + "T00:00:00Z").toLocaleDateString("fr-FR", { timeZone: "UTC" })}</td>
-            <td>{new Intl.NumberFormat("fr-FR").format(issue.faceValueXof)} FCFA</td>
-            <td>{issue.couponRatePercent == null ? "Sans coupon indiqué" : issue.couponRatePercent.toLocaleString("fr-FR") + " %"}</td>
-            <td>{new Intl.NumberFormat("fr-FR").format(issue.acceptedMillionsXof)}</td>
-            <td>{issue.weightedAverageYieldPercent == null ? "Non publié / aucune allocation" : issue.weightedAverageYieldPercent.toLocaleString("fr-FR") + " %"}</td>
-          </tr>)}
-        </tbody></table></div>
-        <div className="data-note">Les rendements affichés sont exclusivement les rendements moyens pondérés des adjudications 5 et 7 ans. Ils ne sont pas des rendements secondaires actuels ni des prévisions. Les BAT 364 jours et OAT 3 ans n’ont reçu aucune soumission retenue.</div>
-        <div className="data-note"><a href={UMOA_CI_ADJUDICATION_2026_12_15.source.url} target="_blank" rel="noreferrer">Consulter le compte rendu officiel UMOA-Titres ↗</a> · Document du 15/12/2026.</div>
-      </section>
 
       <section className="content-grid">
         <div className="panel market-panel">

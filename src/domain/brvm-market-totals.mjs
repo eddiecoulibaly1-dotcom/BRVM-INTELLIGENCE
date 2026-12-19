@@ -25,7 +25,7 @@ export function validateBrvmMarketTotals(snapshot) {
   if (!snapshot || snapshot.status !== "verified_document_snapshot") errors.push("invalid_document_status");
   if (snapshot?.liveFeedConnected !== false) errors.push("live_feed_must_remain_disconnected");
   if (snapshot?.currency !== "XOF") errors.push("currency_must_be_XOF");
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(snapshot?.observedDate ?? "")) errors.push("invalid_observed_date");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(snapshot?.observedDate ?? "")) errors.push("invalid_observed_date");
   if (!Number.isInteger(snapshot?.bulletinNumber) || snapshot.bulletinNumber <= 0) errors.push("invalid_bulletin_number");
   try {
     const url = new URL(snapshot?.source?.url);
