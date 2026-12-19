@@ -22,3 +22,17 @@ test("rejects invalid source, duplicate symbols and invalid prices", () => {
   assert.equal(validateBrvmMarketLeaders({ ...snapshot, top: [snapshot.top[0], snapshot.top[0], ...snapshot.top.slice(2)] }).valid, false);
   assert.equal(validateBrvmMarketLeaders({ ...snapshot, bottom: [{ ...snapshot.bottom[0], closeXof: 0 }, ...snapshot.bottom.slice(1)] }).valid, false);
 });
+
+test("rejects a top list that is not ordered by daily gain", () => {
+  const snapshot = BRVM_MARKET_LEADERS_2026_12_18;
+  const reordered = [snapshot.top[1], snapshot.top[0], ...snapshot.top.slice(2)];
+  assert.ok(validateBrvmMarketLeaders({ ...snapshot, top: reordered }).errors.includes("top_not_sorted_descending"));
+});
+
+test("rejects mixed-sign and overlapping top/bottom lists", () => {
+  const snapshot = BRVM_MARKET_LEADERS_2026_12_18;
+  const invalidTop = [{ ...snapshot.top[0], dailyChangePct: -1 }, ...snapshot.top.slice(1)];
+  assert.ok(validateBrvmMarketLeaders({ ...snapshot, top: invalidTop }).errors.includes("top_change_must_be_positive"));
+  const overlappingBottom = [{ ...snapshot.bottom[0], symbol: snapshot.top[0].symbol }, ...snapshot.bottom.slice(1)];
+  assert.ok(validateBrvmMarketLeaders({ ...snapshot, bottom: overlappingBottom }).errors.includes("duplicate_symbol_across_lists"));
+});
