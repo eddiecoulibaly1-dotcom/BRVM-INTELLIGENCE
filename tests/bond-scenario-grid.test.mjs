@@ -25,8 +25,8 @@ test("rejects duplicate, empty and invalid shock sets", () => {
 test("rejects shocks that would imply an invalid yield", () => {
   assert.throws(() => buildBondYieldShockGrid({
     cashFlows: [{ timeYears: 1, amountXof: 100 }],
-    baseYieldPercent: 0.5,
-    shocksBps: [-100],
+    baseYieldPercent: -99.5,
+    shocksBps: [-50],
   }), /shocked_yield_out_of_range/);
 });
 
