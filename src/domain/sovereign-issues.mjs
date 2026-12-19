@@ -32,6 +32,9 @@ export function validateSovereignIssue(issue) {
   return { valid: errors.length === 0, errors };
 }
 export function createSovereignIssue(input) {
+  if (input?.yieldToMaturityPercent !== undefined && input.yieldToMaturityPercent !== null) {
+    throw new TypeError("yield_to_maturity_requires_separate_verified_calculation");
+  }
   const issue = { ...input, faceValueXof: input?.faceValueXof ?? null, couponRatePercent: input?.couponRatePercent ?? null, yieldToMaturityPercent: null };
   const validation = validateSovereignIssue(issue);
   if (!validation.valid) {
