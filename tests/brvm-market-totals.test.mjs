@@ -26,3 +26,10 @@ test("never permits a documentary snapshot to claim a live feed", () => {
   const invalid = { ...BRVM_MARKET_TOTALS_2026_12_18, liveFeedConnected: true };
   assert.ok(validateBrvmMarketTotals(invalid).errors.includes("live_feed_must_remain_disconnected"));
 });
+
+
+test("accepts the exact ISO calendar date and rejects impossible dates", () => {
+  const base = BRVM_MARKET_TOTALS_2026_12_18;
+  assert.equal(validateBrvmMarketTotals(base).valid, true);
+  assert.ok(validateBrvmMarketTotals({ ...base, observedDate: "2026-02-30" }).errors.includes("invalid_observed_date"));
+});
