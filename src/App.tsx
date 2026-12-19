@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { createSimulationPortfolio, getSimulationSummary } from "./domain/simulation-portfolio.mjs";
 import { getAiReadinessSummary } from "./domain/ai-model-routing.mjs";
 import { BRVM_BOC_2026_12_18, validateBrvmBulletinSnapshot } from "./domain/brvm-bulletin-snapshot.mjs";
+import { BRVM_INDEX_HISTORY } from "./domain/brvm-index-history.mjs";
 import { Activity, Bell, BriefcaseBusiness, ChartNoAxesCombined, CircleHelp, Coins, LayoutDashboard, Search, ShieldCheck, Wallet } from "lucide-react";
 
 const instrumentUniverse = [
@@ -61,6 +62,19 @@ function App() {
         <p className="data-note">Séance du {new Date(BRVM_BOC_2026_12_18.observedDate + "T00:00:00Z").toLocaleDateString("fr-FR", { timeZone: "UTC" })} · Source : {BRVM_BOC_2026_12_18.source.name}. Ces niveaux ne sont pas des cotations en temps réel.</p>
         {bulletinStatus.valid ? <div className="metrics">{BRVM_BOC_2026_12_18.indices.map(index => <article className="metric" key={index.code}><div className="metric-head"><span>{index.label}</span><ChartNoAxesCombined size={17}/></div><strong>{new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(index.close)} pts</strong><small>Jour {index.dailyChangePct > 0 ? "+" : ""}{index.dailyChangePct.toFixed(2)} % · Année {index.annualChangePct > 0 ? "+" : ""}{index.annualChangePct.toFixed(2)} %</small></article>)}</div> : <div className="data-note">Le relevé documentaire n'a pas passé les contrôles de validation.</div>}
         <div className="data-note"><a href={BRVM_BOC_2026_12_18.source.url} target="_blank" rel="noreferrer">Consulter le bulletin officiel n°{BRVM_BOC_2026_12_18.bulletinNumber}</a> · Publication du {BRVM_BOC_2026_12_18.source.publishedDate} · Flux temps réel : non connecté.</div>
+      </section>
+
+      <section className="panel market-panel">
+        <div className="panel-title"><div><span className="eyebrow">SÉRIES DOCUMENTAIRES</span><h3>Historique des indices publiés</h3></div><span className="market-status"><i/> 5 bulletins vérifiés</span></div>
+        <p className="data-note">Séances publiées uniquement : aucune valeur intermédiaire n’est interpolée. Les niveaux sont exprimés en points d’indice, pas en FCFA.</p>
+        <div className="table-wrap"><table><thead><tr><th>SÉANCE</th><th>COMPOSITE</th><th>BRVM 30</th><th>PRESTIGE</th><th>SOURCE</th></tr></thead><tbody>
+          {BRVM_INDEX_HISTORY.map(snapshot => <tr key={snapshot.observedDate}>
+            <td><b>{new Date(snapshot.observedDate + "T00:00:00Z").toLocaleDateString("fr-FR", { timeZone: "UTC" })}</b><small>BOC n°{snapshot.bulletinNumber}</small></td>
+            {snapshot.indices.map(index => <td key={index.code}>{index.close.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<small>{index.dailyChangePct > 0 ? "+" : ""}{index.dailyChangePct.toFixed(2)} % jour</small></td>)}
+            <td><a href={snapshot.sourceUrl} target="_blank" rel="noreferrer">Bulletin officiel ↗</a></td>
+          </tr>)}
+        </tbody></table></div>
+        <div className="data-note">Historique partiel : 04, 11, 14, 16 et 18 décembre 2026. Source officielle conservée pour chaque séance. Flux continu : non connecté.</div>
       </section>
 
       <section className="content-grid">
