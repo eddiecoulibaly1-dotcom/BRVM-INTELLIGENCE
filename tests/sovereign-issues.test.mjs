@@ -20,6 +20,7 @@ test("rejects non-HTTPS provenance and impossible dates", () => {
 });
 test("rejects inferred yield to maturity", () => {
  assert.ok(validateSovereignIssue({ ...base, yieldToMaturityPercent: 5.4 }).errors.includes("yield_must_not_be_assumed"));
+ assert.throws(() => createSovereignIssue({ ...base, yieldToMaturityPercent: 5.4 }), /yield_to_maturity_requires_separate_verified_calculation/);
 });
 test("throws for invalid records and filters invalid catalogue entries", () => {
  assert.throws(() => createSovereignIssue({ ...base, isin: "bad" }), /invalid_sovereign_issue/);
