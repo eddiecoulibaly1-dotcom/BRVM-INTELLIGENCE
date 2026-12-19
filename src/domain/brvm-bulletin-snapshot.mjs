@@ -21,10 +21,17 @@ export const BRVM_BOC_2026_12_18 = Object.freeze({
   ]),
 });
 
+function isRealIsoDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
 export function validateBrvmBulletinSnapshot(snapshot) {
   const errors = [];
   if (!snapshot || typeof snapshot !== "object") return { valid: false, errors: ["snapshot_required"] };
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(snapshot.observedDate || "")) errors.push("observed_date_invalid");
+  if (!isRealIsoDate(snapshot.observedDate)) errors.push("observed_date_invalid");
   if (snapshot.currency !== "XOF") errors.push("currency_must_be_XOF");
   if (snapshot.dataStatus !== "verified_document_snapshot") errors.push("document_status_invalid");
   if (snapshot.liveFeedConnected !== false) errors.push("live_feed_must_not_be_claimed");
@@ -32,7 +39,7 @@ export function validateBrvmBulletinSnapshot(snapshot) {
     const url = new URL(snapshot.source?.url);
     if (url.protocol !== "https:" || url.hostname !== "bfin.brvm.org") errors.push("official_brvm_source_required");
   } catch { errors.push("source_url_invalid"); }
-  if (snapshot.source?.publishedDate !== snapshot.observedDate) errors.push("source_date_mismatch");
+  if (!isRealIsoDate(snapshot.source?.publishedDate) || snapshot.source?.publishedDate !== snapshot.observedDate) errors.push("source_date_mismatch");
   if (!Array.isArray(snapshot.indices) || snapshot.indices.length === 0) errors.push("indices_required");
   else {
     const codes = new Set();
