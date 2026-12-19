@@ -24,7 +24,7 @@ export function validateSovereignIssue(issue) {
   if (typeof issue.tenorLabel !== "string" || !issue.tenorLabel.trim()) errors.push("tenor_required");
   if (issue.faceValueXof !== null && (!Number.isSafeInteger(issue.faceValueXof) || issue.faceValueXof <= 0)) errors.push("face_value_invalid");
   if (issue.couponRatePercent !== null && (typeof issue.couponRatePercent !== "number" || !Number.isFinite(issue.couponRatePercent) || issue.couponRatePercent < 0 || issue.couponRatePercent > 100)) errors.push("coupon_rate_invalid");
-  if (issue.yieldToMaturityPercent !== null) errors.push("yield_must_not_be_assumed");
+  if (issue.yieldToMaturityPercent != null) errors.push("yield_must_not_be_assumed");
   if (!issue.source || typeof issue.source.title !== "string" || !issue.source.title.trim()) errors.push("source_title_required");
   if (!validHttps(issue.source?.url)) errors.push("source_url_https_required");
   if (!validIsoDate(issue.source?.documentDate)) errors.push("source_document_date_invalid");
