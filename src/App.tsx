@@ -3,6 +3,7 @@ import { createSimulationPortfolio, getSimulationSummary } from "./domain/simula
 import { getAiReadinessSummary } from "./domain/ai-model-routing.mjs";
 import { BRVM_BOC_2026_12_18, validateBrvmBulletinSnapshot } from "./domain/brvm-bulletin-snapshot.mjs";
 import { BRVM_INDEX_HISTORY } from "./domain/brvm-index-history.mjs";
+import { BRVM_MARKET_ACTIVITY_2026_12_17, validateBrvmMarketActivity } from "./domain/brvm-market-activity.mjs";
 import { Activity, Bell, BriefcaseBusiness, ChartNoAxesCombined, CircleHelp, Coins, LayoutDashboard, Search, ShieldCheck, Wallet } from "lucide-react";
 
 const instrumentUniverse = [
@@ -25,6 +26,7 @@ function App() {
   const portfolioSummary = useMemo(() => getSimulationSummary(portfolio), [portfolio]);
   const aiReadiness = useMemo(() => getAiReadinessSummary([]), []);
   const bulletinStatus = useMemo(() => validateBrvmBulletinSnapshot(BRVM_BOC_2026_12_18), []);
+  const marketActivityStatus = useMemo(() => validateBrvmMarketActivity(BRVM_MARKET_ACTIVITY_2026_12_17), []);
 
   return <div className="shell">
     <aside className="sidebar">
@@ -76,6 +78,21 @@ function App() {
         </tbody></table></div>
         <div className="data-note">Historique partiel : 04, 11, 14, 16 et 18 décembre 2026. Source officielle conservée pour chaque séance. Flux continu : non connecté.</div>
       </section>
+
+      {marketActivityStatus.valid ? (
+      <section className="panel market-panel">
+        <div className="panel-title"><div><span className="eyebrow">ACTIVITÉ DOCUMENTÉE · BOC N°241</span><h3>Liquidité et breadth du marché</h3></div><span className="market-status"><i/> Séance du 17/12/2026</span></div>
+        <p className="data-note">Source : Bulletin officiel BRVM n°241, page 1. Photographie historique ; ce n’est pas un flux temps réel.</p>
+        <div className="metrics">
+          <article className="metric"><div className="metric-head"><span>Valeur transigée — actions</span><Activity size={17}/></div><strong>{new Intl.NumberFormat("fr-FR").format(963434082)} FCFA</strong><small>Volume : 706 523 · 45 titres</small></article>
+          <article className="metric"><div className="metric-head"><span>Capitalisation actions</span><Coins size={17}/></div><strong>{new Intl.NumberFormat("fr-FR").format(18655102249851)} FCFA</strong><small>Clôture du 17 décembre 2026</small></article>
+          <article className="metric"><div className="metric-head"><span>Valeur transigée — obligations</span><Activity size={17}/></div><strong>{new Intl.NumberFormat("fr-FR").format(9376333)} FCFA</strong><small>Volume : 1 033 · 12 titres</small></article>
+        </div>
+        <div className="data-note">Actions : 4 en hausse, 33 en baisse, 8 inchangées. Obligations : 1 en hausse, 2 en baisse, 9 inchangées. Les marchés restent séparés.</div>
+        <div className="data-note"><a href="https://bfin.brvm.org/boc/BOC_JOUR/BOC_20261217.pdf" target="_blank" rel="noreferrer">Consulter le bulletin officiel n°241 ↗</a></div>
+      </section>
+
+      ) : <section className="panel"><p className="data-note">Les indicateurs d’activité ne passent pas les contrôles de cohérence.</p></section>}
 
       <section className="content-grid">
         <div className="panel market-panel">
