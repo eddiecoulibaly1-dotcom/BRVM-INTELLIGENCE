@@ -36,3 +36,12 @@ test("rejects mixed-sign and overlapping top/bottom lists", () => {
   const overlappingBottom = [{ ...snapshot.bottom[0], symbol: snapshot.top[0].symbol }, ...snapshot.bottom.slice(1)];
   assert.ok(validateBrvmMarketLeaders({ ...snapshot, bottom: overlappingBottom }).errors.includes("duplicate_symbol_across_lists"));
 });
+
+test("rejects impossible calendar dates and invalid bulletin identifiers", () => {
+  const snapshot = BRVM_MARKET_LEADERS_2026_12_18;
+  const invalidObservationDate = { ...snapshot, observedDate: "2026-02-30" };
+  assert.ok(validateBrvmMarketLeaders(invalidObservationDate).errors.includes("observed_date_invalid"));
+  const invalidPublishedDate = { ...snapshot, source: { ...snapshot.source, publishedDate: "2026-13-01" } };
+  assert.ok(validateBrvmMarketLeaders(invalidPublishedDate).errors.includes("source_published_date_invalid"));
+  assert.ok(validateBrvmMarketLeaders({ ...snapshot, bulletinNumber: 0 }).errors.includes("bulletin_number_invalid"));
+});
