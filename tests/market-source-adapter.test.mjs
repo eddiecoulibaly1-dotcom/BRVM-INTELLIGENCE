@@ -35,7 +35,12 @@ test("rejects unknown source, missing metric and non-finite values", () => {
   assert.ok(result.errors.includes("finite_value_required"));
 });
 
-test("rejects impossible calendar dates", () => {\n  const result = assessMarketObservation({ ...valid, observedAt: "2026-02-31" });\n  assert.ok(result.errors.includes("observedAt_invalid"));\n});\n\ntest("rejects future publication and off-domain evidence", () => {
+test("rejects impossible calendar dates", () => {
+  const result = assessMarketObservation({ ...valid, observedAt: "2026-02-31" });
+  assert.ok(result.errors.includes("observedAt_invalid"));
+});
+
+test("rejects future publication and off-domain evidence", () => {
   const future = assessMarketObservation({ ...valid, publishedAt: "2026-12-19" });
   assert.ok(future.errors.includes("publication_after_observation"));
   const offDomain = assessMarketObservation({ ...valid, evidenceUrl: "https://example.com/fake.pdf" });
