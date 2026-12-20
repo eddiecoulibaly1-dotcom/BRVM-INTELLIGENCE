@@ -32,7 +32,7 @@ export function listMarketSources() {
   return OFFICIAL_SOURCES.map((source) => ({ ...source }));
 }
 
-export function assessMarketObservation(observation) {
+export function isCalendarDate(value) {\n  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;\n  const [year, month, day] = value.split("-").map(Number);\n  const date = new Date(Date.UTC(year, month - 1, day));\n  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;\n}\n\nexport function assessMarketObservation(observation) {
   const errors = [];
   if (!observation || typeof observation !== "object") {
     return Object.freeze({ accepted: false, status: "rejected", errors: ["observation_required"] });
