@@ -117,6 +117,7 @@ export function getSimulationSummary(portfolio) {
   const cashWeightPct = accountedCapital === 0 ? 0 : (portfolio.cash / accountedCapital) * 100;
   const positions = portfolio.positions.map((position) => Object.freeze({
     instrumentId: position.instrumentId,
+    instrumentType: position.instrumentType,
     quantity: position.quantity,
     invested: position.invested,
     weightPct: accountedCapital === 0 ? 0 : (position.invested / accountedCapital) * 100,
