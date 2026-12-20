@@ -41,3 +41,12 @@ test("does not silently admit invalid observations into reconciliation", () => {
   assert.equal(result.rejectedCount, 1);
   assert.equal(result.records[0].conflict, false);
 });
+
+test("requires an explicit metric before an observation can be grouped", () => {
+  const result = validateMarketObservation({ ...base, metric: " " });
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes("metric_required"));
+  const reconciled = reconcileMarketObservations([{ ...base, metric: "" }]);
+  assert.equal(reconciled.acceptedCount, 0);
+  assert.equal(reconciled.rejectedCount, 1);
+});
