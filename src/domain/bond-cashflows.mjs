@@ -1,5 +1,5 @@
 const CASHFLOW_TYPES = new Set(["coupon", "principal"]);
-const ISO_DATE = /^(\\d{4})-(\\d{2})-(\\d{2})$/;
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 function isCalendarDate(value) {
   if (typeof value !== "string") return false;
