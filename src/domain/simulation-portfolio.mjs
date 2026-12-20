@@ -82,8 +82,17 @@ export function getSimulationSummary(portfolio) {
   if (!portfolio || portfolio.mode !== "simulation_only") {
     throw new TypeError("simulation_portfolio_required");
   }
-  const invested = portfolio.positions.reduce((total, position) => total + position.invested, 0);
+  const invested = portfolio.positions.reduce((total, position) => {
+    if (!Number.isSafeInteger(position.invested) || position.invested < 0 ||
+        !Number.isSafeInteger(total + position.invested)) {
+      throw new RangeError("portfolio_invested_total_exceeds_safe_integer");
+    }
+    return total + position.invested;
+  }, 0);
   const accountedCapital = portfolio.cash + invested;
+  if (!Number.isSafeInteger(accountedCapital)) {
+    throw new RangeError("portfolio_accounted_capital_exceeds_safe_integer");
+  }
   const cashWeightPct = accountedCapital === 0 ? 0 : (portfolio.cash / accountedCapital) * 100;
   const positions = portfolio.positions.map((position) => Object.freeze({
     instrumentId: position.instrumentId,
