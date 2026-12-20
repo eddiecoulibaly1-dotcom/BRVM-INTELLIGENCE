@@ -45,7 +45,7 @@ export function reconcileMarketObservations(observations) {
   }
   const groups = new Map();
   for (const observation of accepted) {
-    const key = [observation.instrumentId, observation.observedAt, observation.metric].join("|");
+    const key = [observation.instrumentId, observation.observedAt, observation.metric, observation.unit].join("|");
     const group = groups.get(key) || [];
     group.push(observation);
     groups.set(key, group);
