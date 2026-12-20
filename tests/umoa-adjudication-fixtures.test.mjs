@@ -9,6 +9,7 @@ test("publishes four sourced sovereign instruments with exact identifiers", () =
   ]);
   assert.ok(issues.every((issue) => issue.dataStatus === "documented_not_market_quote"));
   assert.ok(issues.every((issue) => issue.source.documentDate === "2026-12-15"));
+  assert.deepEqual(UMOA_CI_ADJUDICATION_2026_12_15.source.pages, [1]);
 });
 
 test("preserves official nominal values and announced fixed rates", () => {
@@ -19,6 +20,17 @@ test("preserves official nominal values and announced fixed rates", () => {
   assert.equal(oat3.couponRatePercent, 5.2);
   assert.equal(oat5.couponRatePercent, 5.45);
   assert.equal(oat7.couponRatePercent, 5.7);
+});
+
+test("reconciles instrument totals to the global adjudication within published rounding", () => {
+  const { global, issues } = UMOA_CI_ADJUDICATION_2026_12_15;
+  const sum = (field) => issues.reduce((total, issue) => total + issue[field], 0);
+  const withinRounding = (actual, expected) => assert.ok(Math.abs(actual - expected) <= 0.05);
+  withinRounding(sum("bidsMillionsXof"), global.bidsMillionsXof);
+  withinRounding(sum("acceptedMillionsXof"), global.acceptedMillionsXof);
+  withinRounding(sum("rejectedMillionsXof"), global.rejectedMillionsXof);
+  withinRounding(global.bidsMillionsXof / global.amountOfferedMillionsXof * 100, global.coveragePercent);
+  withinRounding(global.acceptedMillionsXof / global.bidsMillionsXof * 100, global.absorptionPercent);
 });
 
 test("keeps adjudication outcomes distinct from coupon and secondary-market yield", () => {
