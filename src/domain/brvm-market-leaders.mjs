@@ -30,13 +30,24 @@ export const BRVM_MARKET_LEADERS_2026_12_18 = Object.freeze({
   ])
 });
 
+function isStrictIsoDate(value) {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day;
+}
+
 export function validateBrvmMarketLeaders(snapshot) {
   const errors = [];
   if (!snapshot || snapshot.status !== "verified_document_snapshot") errors.push("document_status_invalid");
   if (snapshot?.liveFeedConnected !== false) errors.push("live_feed_must_not_be_claimed");
   if (snapshot?.currency !== "XOF") errors.push("currency_must_be_XOF");
-  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(snapshot?.observedDate ?? "")) errors.push("observed_date_invalid");
+  if (!isStrictIsoDate(snapshot?.observedDate)) errors.push("observed_date_invalid");
+  if (!isStrictIsoDate(snapshot?.source?.publishedDate)) errors.push("source_published_date_invalid");
   if (snapshot?.source?.publishedDate !== snapshot?.observedDate) errors.push("source_date_mismatch");
+  if (!Number.isSafeInteger(snapshot?.bulletinNumber) || snapshot.bulletinNumber < 1) errors.push("bulletin_number_invalid");
   if (!Number.isInteger(snapshot?.source?.page) || snapshot.source.page < 1) errors.push("source_page_invalid");
   try {
     const url = new URL(snapshot?.source?.url);
