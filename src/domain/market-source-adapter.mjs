@@ -1,38 +1,23 @@
 const OFFICIAL_SOURCES = Object.freeze([
-  {
-    id: "brvm-equities",
-    name: "BRVM — bulletins officiels de la cote",
-    url: "https://www.brvm.org/fr/bulletins-officiels-de-la-cote",
-    domain: "www.brvm.org",
-    instruments: ["equity", "listed_bond"],
-    ingestion: "manual_document_import",
-    connected: false
-  },
-  {
-    id: "brvm-government-bonds",
-    name: "BRVM — obligations d'État",
-    url: "https://www.brvm.org/fr/cours-obligations/20",
-    domain: "www.brvm.org",
-    instruments: ["government_bond"],
-    ingestion: "manual_document_import",
-    connected: false
-  },
-  {
-    id: "umoa-titres-issuance",
-    name: "UMOA-Titres — émissions et adjudications",
-    url: "https://umoatitres.org/emissions/",
-    domain: "umoatitres.org",
-    instruments: ["BAT", "OAT"],
-    ingestion: "manual_document_import",
-    connected: false
-  }
+  { id: "brvm-equities", name: "BRVM — bulletins officiels de la cote", url: "https://www.brvm.org/fr/bulletins-officiels-de-la-cote", domain: "www.brvm.org", instruments: ["equity", "listed_bond"], ingestion: "manual_document_import", connected: false },
+  { id: "brvm-government-bonds", name: "BRVM — obligations d'État", url: "https://www.brvm.org/fr/cours-obligations/20", domain: "www.brvm.org", instruments: ["government_bond"], ingestion: "manual_document_import", connected: false },
+  { id: "umoa-titres-issuance", name: "UMOA-Titres — émissions et adjudications", url: "https://umoatitres.org/emissions/", domain: "umoatitres.org", instruments: ["BAT", "OAT"], ingestion: "manual_document_import", connected: false }
 ]);
 
 export function listMarketSources() {
   return OFFICIAL_SOURCES.map((source) => ({ ...source }));
 }
 
-export function isCalendarDate(value) {\n  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;\n  const [year, month, day] = value.split("-").map(Number);\n  const date = new Date(Date.UTC(year, month - 1, day));\n  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;\n}\n\nexport function assessMarketObservation(observation) {
+function isCalendarDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day;
+}
+
+export function assessMarketObservation(observation) {
   const errors = [];
   if (!observation || typeof observation !== "object") {
     return Object.freeze({ accepted: false, status: "rejected", errors: ["observation_required"] });
@@ -44,12 +29,9 @@ export function isCalendarDate(value) {\n  if (typeof value !== "string" || !/^\
   if (!Number.isFinite(observation.value)) errors.push("finite_value_required");
   if (typeof observation.unit !== "string" || !observation.unit.trim()) errors.push("unit_required");
   for (const field of ["observedAt", "publishedAt"]) {
-    if (typeof observation[field] !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(observation[field]) ||
-        Number.isNaN(Date.parse(observation[field] + "T00:00:00Z"))) {
-      errors.push(field + "_invalid");
-    }
+    if (!isCalendarDate(observation[field])) errors.push(field + "_invalid");
   }
-  if (observation.observedAt && observation.publishedAt &&
+  if (isCalendarDate(observation.observedAt) && isCalendarDate(observation.publishedAt) &&
       observation.publishedAt > observation.observedAt) errors.push("publication_after_observation");
   if (observation.evidenceUrl) {
     try {
