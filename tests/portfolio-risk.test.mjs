@@ -51,7 +51,7 @@ test("aggregates allocation by instrument category using cost basis only", () =>
   portfolio = simulateBuy(portfolio, bond, 30);
   const assessment = assessPortfolioConcentration(getSimulationSummary(portfolio));
   assert.deepEqual(assessment.categoryAllocations, [
-    { instrumentType: "bond", weightPct: 15 },
+    { instrumentType: "corporate_bond", weightPct: 15 },
     { instrumentType: "equity", weightPct: 10 }
   ]);
   assert.equal(assessment.basis, "cost_basis_only");
