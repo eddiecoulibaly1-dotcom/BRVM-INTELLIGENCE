@@ -101,8 +101,8 @@ test("rejects unsafe aggregate invested totals across separate positions", () =>
     ...portfolio,
     cash: 0,
     positions: [
-      { instrumentId: "A", quantity: 1, invested: Number.MAX_SAFE_INTEGER - 10 },
-      { instrumentId: "B", quantity: 1, invested: 20 },
+      { instrumentId: "A", quantity: 1, invested: Number.MAX_SAFE_INTEGER - 10, currency: "XOF" },
+      { instrumentId: "B", quantity: 1, invested: 20, currency: "XOF" },
     ],
   };
   assert.throws(
