@@ -13,7 +13,7 @@ export const UMOA_CI_ADJUDICATION_2026_12_15 = Object.freeze({
     title: "Compte rendu d'adjudication UMOA-Titres — Côte d'Ivoire",
     url: "https://umoatitres.org/wp-content/uploads/2026/10/Compte-Rendu-CI-ES-15.12.2026.pdf",
     documentDate: "2026-12-15",
-    pages: [1, 2],
+    pages: [1],
   }),
   global: Object.freeze({
     amountOfferedMillionsXof: 100000,
