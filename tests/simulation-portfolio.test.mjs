@@ -91,7 +91,7 @@ test("rejects unsafe cumulative position totals", () => {
   };
   assert.throws(
     () => simulateBuy(corrupted, verifiedObservation, 1),
-    /position_totals_exceed_safe_integer/
+    /portfolio_accounting_mismatch/
   );
 });
 
@@ -109,4 +109,31 @@ test("rejects unsafe aggregate invested totals across separate positions", () =>
     () => getSimulationSummary(corrupted),
     /portfolio_invested_total_exceeds_safe_integer/
   );
+});
+
+test("rejects cash and invested amounts that do not reconcile to initial capital", () => {
+  const portfolio = createSimulationPortfolio();
+  const corrupted = { ...portfolio, cash: 499999 };
+  assert.throws(
+    () => getSimulationSummary(corrupted),
+    /portfolio_accounting_mismatch/
+  );
+  assert.throws(
+    () => simulateBuy(corrupted, verifiedObservation, 1),
+    /portfolio_accounting_mismatch/
+  );
+});
+
+test("rejects duplicate instrument positions and negative cash", () => {
+  const portfolio = createSimulationPortfolio();
+  const duplicated = {
+    ...portfolio,
+    cash: 499000,
+    positions: [
+      { instrumentId: "A", quantity: 1, invested: 500, currency: "XOF" },
+      { instrumentId: "A", quantity: 1, invested: 500, currency: "XOF" },
+    ],
+  };
+  assert.throws(() => getSimulationSummary(duplicated), /portfolio_position_invalid_or_duplicated/);
+  assert.throws(() => getSimulationSummary({ ...portfolio, cash: -1 }), /portfolio_accounting_fields_invalid/);
 });
