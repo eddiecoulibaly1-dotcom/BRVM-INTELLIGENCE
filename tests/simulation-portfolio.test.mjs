@@ -61,3 +61,15 @@ test("aggregates repeated virtual purchases without duplicating positions", () =
   assert.equal(twice.positions[0].invested, 12500);
   assert.equal(twice.cash + twice.positions[0].invested, 500000);
 });
+
+test("reports cash, cost-basis weights and concentration without claiming market valuation", () => {
+  const portfolio = createSimulationPortfolio();
+  const updated = simulateBuy(portfolio, verifiedObservation, 4);
+  const summary = getSimulationSummary(updated);
+  assert.equal(summary.cashWeightPct, 98);
+  assert.equal(summary.investedWeightPct, 2);
+  assert.equal(summary.largestPositionWeightPct, 2);
+  assert.equal(summary.positions[0].weightPct, 2);
+  assert.equal(summary.valuationBasis, "cost_basis_only");
+  assert.equal(summary.marketValueAvailable, false);
+});
