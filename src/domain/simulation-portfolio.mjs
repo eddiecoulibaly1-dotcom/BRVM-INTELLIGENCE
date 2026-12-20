@@ -29,14 +29,48 @@ export function createSimulationPortfolio({
   });
 }
 
+function inspectPortfolioAccounting(portfolio) {
+  if (!portfolio || portfolio.mode !== "simulation_only" || portfolio.currency !== "XOF") {
+    throw new TypeError("simulation_portfolio_required");
+  }
+  if (!Number.isSafeInteger(portfolio.initialCapital) || portfolio.initialCapital <= 0 ||
+      !Number.isSafeInteger(portfolio.cash) || portfolio.cash < 0 ||
+      !Array.isArray(portfolio.positions)) {
+    throw new TypeError("portfolio_accounting_fields_invalid");
+  }
+
+  const ids = new Set();
+  const invested = portfolio.positions.reduce((total, position) => {
+    if (!position || typeof position.instrumentId !== "string" || !position.instrumentId.trim() ||
+        ids.has(position.instrumentId) ||
+        !Number.isSafeInteger(position.quantity) || position.quantity <= 0 ||
+        !Number.isSafeInteger(position.invested) || position.invested < 0 ||
+        position.currency !== "XOF") {
+      throw new TypeError("portfolio_position_invalid_or_duplicated");
+    }
+    ids.add(position.instrumentId);
+    if (!Number.isSafeInteger(total + position.invested)) {
+      throw new RangeError("portfolio_invested_total_exceeds_safe_integer");
+    }
+    return total + position.invested;
+  }, 0);
+
+  const accountedCapital = portfolio.cash + invested;
+  if (!Number.isSafeInteger(accountedCapital)) {
+    throw new RangeError("portfolio_accounted_capital_exceeds_safe_integer");
+  }
+  if (accountedCapital !== portfolio.initialCapital) {
+    throw new RangeError("portfolio_accounting_mismatch");
+  }
+  return { invested, accountedCapital };
+}
+
 /**
  * Adds a virtual position only from a trusted, verified market observation.
  * This is an in-memory calculation: it never submits an order.
  */
 export function simulateBuy(portfolio, observation, quantity) {
-  if (!portfolio || portfolio.mode !== "simulation_only" || portfolio.currency !== "XOF") {
-    throw new TypeError("simulation_portfolio_required");
-  }
+  inspectPortfolioAccounting(portfolio);
   if (!isEligibleForAnalysis(observation)) {
     throw new Error("market_observation_not_verified");
   }
@@ -79,20 +113,7 @@ export function simulateBuy(portfolio, observation, quantity) {
 }
 
 export function getSimulationSummary(portfolio) {
-  if (!portfolio || portfolio.mode !== "simulation_only") {
-    throw new TypeError("simulation_portfolio_required");
-  }
-  const invested = portfolio.positions.reduce((total, position) => {
-    if (!Number.isSafeInteger(position.invested) || position.invested < 0 ||
-        !Number.isSafeInteger(total + position.invested)) {
-      throw new RangeError("portfolio_invested_total_exceeds_safe_integer");
-    }
-    return total + position.invested;
-  }, 0);
-  const accountedCapital = portfolio.cash + invested;
-  if (!Number.isSafeInteger(accountedCapital)) {
-    throw new RangeError("portfolio_accounted_capital_exceeds_safe_integer");
-  }
+  const { invested, accountedCapital } = inspectPortfolioAccounting(portfolio);
   const cashWeightPct = accountedCapital === 0 ? 0 : (portfolio.cash / accountedCapital) * 100;
   const positions = portfolio.positions.map((position) => Object.freeze({
     instrumentId: position.instrumentId,
