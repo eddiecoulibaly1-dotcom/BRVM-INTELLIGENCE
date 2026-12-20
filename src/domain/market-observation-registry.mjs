@@ -17,6 +17,7 @@ export function validateMarketObservation(item) {
   if (!["equity", "bond", "treasury_bill", "fund", "index"].includes(item.instrumentType)) errors.push("instrument_type_invalid");
   if (!Number.isFinite(item.value) || item.value <= 0) errors.push("value_must_be_positive");
   if (typeof item.unit !== "string" || !item.unit.trim()) errors.push("unit_required");
+  if (typeof item.metric !== "string" || !item.metric.trim()) errors.push("metric_required");
   if (!validDate(item.observedAt)) errors.push("observed_date_invalid");
   if (!validDate(item.publishedAt)) errors.push("published_date_invalid");
   if (item.publishedAt && item.observedAt && validDate(item.publishedAt) && validDate(item.observedAt) && item.publishedAt < item.observedAt) errors.push("publication_before_observation");
