@@ -51,6 +51,12 @@ export function simulateBuy(portfolio, observation, quantity) {
   const existing = portfolio.positions.find(
     (position) => position.instrumentId === observation.instrumentId
   );
+  if (existing && (
+    !Number.isSafeInteger(existing.quantity + quantity) ||
+    !Number.isSafeInteger(existing.invested + cost)
+  )) {
+    throw new RangeError("position_totals_exceed_safe_integer");
+  }
   const positions = existing
     ? portfolio.positions.map((position) => position.instrumentId === observation.instrumentId
       ? { ...position, quantity: position.quantity + quantity, invested: position.invested + cost }

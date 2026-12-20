@@ -73,3 +73,24 @@ test("reports cash, cost-basis weights and concentration without claiming market
   assert.equal(summary.valuationBasis, "cost_basis_only");
   assert.equal(summary.marketValueAvailable, false);
 });
+
+test("rejects unsafe cumulative position totals", () => {
+  const portfolio = createSimulationPortfolio();
+  const corrupted = {
+    ...portfolio,
+    cash: 500000,
+    positions: [{
+      instrumentId: verifiedObservation.instrumentId,
+      instrumentType: "equity",
+      quantity: Number.MAX_SAFE_INTEGER,
+      invested: 1,
+      currency: "XOF",
+      source: verifiedObservation.source,
+      observedAt: verifiedObservation.observedAt,
+    }],
+  };
+  assert.throws(
+    () => simulateBuy(corrupted, verifiedObservation, 1),
+    /position_totals_exceed_safe_integer/
+  );
+});
