@@ -34,6 +34,16 @@ export function assessPortfolioConcentration(summary, { maxSinglePositionWeightP
     });
   });
   const largest = positions.reduce((max, position) => Math.max(max, position.weightPct), 0);
+  const categoryTotals = new Map();
+  for (const position of positions) {
+    const sourcePosition = summary.positions.find((item) => item.instrumentId === position.instrumentId);
+    const category = sourcePosition?.instrumentType;
+    if (typeof category !== "string" || !category.trim()) throw new TypeError("portfolio_position_category_required");
+    categoryTotals.set(category, (categoryTotals.get(category) ?? 0) + position.weightPct);
+  }
+  const categoryAllocations = [...categoryTotals.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([instrumentType, weightPct]) => Object.freeze({ instrumentType, weightPct }));
   return Object.freeze({
     riskProfile: summary.riskProfile,
     currency: "XOF",
@@ -42,6 +52,7 @@ export function assessPortfolioConcentration(summary, { maxSinglePositionWeightP
     maxSinglePositionWeightPct: limit,
     largestPositionWeightPct: largest,
     concentrationStatus: largest > limit ? "concentration_alert" : "within_limit",
-    positions: Object.freeze(positions)
+    positions: Object.freeze(positions),
+    categoryAllocations: Object.freeze(categoryAllocations)
   });
 }

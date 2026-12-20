@@ -42,3 +42,18 @@ test("rejects invalid summaries and thresholds", () => {
   assert.throws(() => assessPortfolioConcentration(summary, { maxSinglePositionWeightPct: 0 }), /concentration_limit_invalid/);
   assert.throws(() => assessPortfolioConcentration({ ...summary, valuationBasis: "market_value" }), /cost_basis_summary_required/);
 });
+
+test("aggregates allocation by instrument category using cost basis only", () => {
+  const equity = { ...observation, instrumentId: "EQUITY-1", instrumentType: "equity" };
+  const bond = { ...observation, instrumentId: "BOND-1", instrumentType: "bond" };
+  let portfolio = createSimulationPortfolio();
+  portfolio = simulateBuy(portfolio, equity, 20);
+  portfolio = simulateBuy(portfolio, bond, 30);
+  const assessment = assessPortfolioConcentration(getSimulationSummary(portfolio));
+  assert.deepEqual(assessment.categoryAllocations, [
+    { instrumentType: "bond", weightPct: 15 },
+    { instrumentType: "equity", weightPct: 10 }
+  ]);
+  assert.equal(assessment.basis, "cost_basis_only");
+  assert.equal(assessment.marketValuationAvailable, false);
+});
