@@ -94,3 +94,19 @@ test("rejects unsafe cumulative position totals", () => {
     /position_totals_exceed_safe_integer/
   );
 });
+
+test("rejects unsafe aggregate invested totals across separate positions", () => {
+  const portfolio = createSimulationPortfolio();
+  const corrupted = {
+    ...portfolio,
+    cash: 0,
+    positions: [
+      { instrumentId: "A", quantity: 1, invested: Number.MAX_SAFE_INTEGER - 10 },
+      { instrumentId: "B", quantity: 1, invested: 20 },
+    ],
+  };
+  assert.throws(
+    () => getSimulationSummary(corrupted),
+    /portfolio_invested_total_exceeds_safe_integer/
+  );
+});
