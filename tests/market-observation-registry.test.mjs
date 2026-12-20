@@ -50,3 +50,12 @@ test("requires an explicit metric before an observation can be grouped", () => {
   assert.equal(reconciled.acceptedCount, 0);
   assert.equal(reconciled.rejectedCount, 1);
 });
+
+test("does not compare values expressed in different units", () => {
+  const result = reconcileMarketObservations([
+    base,
+    { ...base, value: 2.75, unit: "XOF_thousands", source: { name: "Derived display", url: "https://example.org/derived" } }
+  ]);
+  assert.equal(result.records.length, 2);
+  assert.equal(result.conflictCount, 0);
+});
