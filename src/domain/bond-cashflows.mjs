@@ -49,11 +49,13 @@ export function summarizeBondCashflows(events, { from, to } = {}) {
     totals[event.type] = next;
     included.push(Object.freeze({ ...event, source: Object.freeze({ ...event.source }) }));
   }
+  const totalCashflowXof = totals.coupon + totals.principal;
+  if (!Number.isSafeInteger(totalCashflowXof)) throw new RangeError("cashflow_total_exceeds_safe_integer");
   return Object.freeze({
     currency: "XOF",
     couponTotalXof: totals.coupon,
     principalTotalXof: totals.principal,
-    totalCashflowXof: totals.coupon + totals.principal,
+    totalCashflowXof,
     eventCount: included.length,
     events: Object.freeze(included),
     valuationBasis: "verified_scheduled_cashflows_only",
