@@ -77,11 +77,29 @@ export function getSimulationSummary(portfolio) {
     throw new TypeError("simulation_portfolio_required");
   }
   const invested = portfolio.positions.reduce((total, position) => total + position.invested, 0);
+  const accountedCapital = portfolio.cash + invested;
+  const cashWeightPct = accountedCapital === 0 ? 0 : (portfolio.cash / accountedCapital) * 100;
+  const positions = portfolio.positions.map((position) => Object.freeze({
+    instrumentId: position.instrumentId,
+    quantity: position.quantity,
+    invested: position.invested,
+    weightPct: accountedCapital === 0 ? 0 : (position.invested / accountedCapital) * 100,
+  }));
+  const largestPositionWeightPct = positions.reduce(
+    (largest, position) => Math.max(largest, position.weightPct),
+    0
+  );
   return Object.freeze({
     initialCapital: portfolio.initialCapital,
     cash: portfolio.cash,
     invested,
-    accountedCapital: portfolio.cash + invested,
+    accountedCapital,
+    cashWeightPct,
+    investedWeightPct: accountedCapital === 0 ? 0 : (invested / accountedCapital) * 100,
+    largestPositionWeightPct,
+    positions: Object.freeze(positions),
+    valuationBasis: "cost_basis_only",
+    marketValueAvailable: false,
     currency: "XOF",
     riskProfile: portfolio.riskProfile,
     mode: portfolio.mode,
