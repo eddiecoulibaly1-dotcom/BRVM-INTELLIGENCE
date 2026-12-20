@@ -26,4 +26,8 @@ test("rejects duplicate event identifiers and unsafe aggregate totals", () => {
   assert.throws(() => summarizeBondCashflows([
     event({ amountXof: Number.MAX_SAFE_INTEGER }), event({ id: "evt-2", amountXof: 1 }),
   ]), /cashflow_total_exceeds_safe_integer/);
+  assert.throws(() => summarizeBondCashflows([
+    event({ amountXof: Number.MAX_SAFE_INTEGER }),
+    event({ id: "evt-2", type: "principal", amountXof: Number.MAX_SAFE_INTEGER }),
+  ]), /cashflow_total_exceeds_safe_integer/);
 });
