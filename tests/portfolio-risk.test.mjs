@@ -45,7 +45,7 @@ test("rejects invalid summaries and thresholds", () => {
 
 test("aggregates allocation by instrument category using cost basis only", () => {
   const equity = { ...observation, instrumentId: "EQUITY-1", instrumentType: "equity" };
-  const bond = { ...observation, instrumentId: "BOND-1", instrumentType: "bond" };
+  const bond = { ...observation, instrumentId: "BOND-1", instrumentType: "corporate_bond" };
   let portfolio = createSimulationPortfolio();
   portfolio = simulateBuy(portfolio, equity, 20);
   portfolio = simulateBuy(portfolio, bond, 30);
