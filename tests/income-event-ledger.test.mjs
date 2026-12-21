@@ -38,7 +38,7 @@ test("validates real ISO calendar dates and rejects untrusted sources", () => {
 test("aggregates fractional XOF amounts in integer minor units and rejects duplicate identifiers", () => {
   const paid = { ...base, status: "paid", paymentDate: "2026-12-21", verificationStatus: "verified" };
   const paidSecond = { ...paid, eventId: "EVT-002", amountXof: 0.01 };
-  const result = summarizeVerifiedIncomeEvents([base, paid, paidSecond]);
+  const result = summarizeVerifiedIncomeEvents([{ ...base, eventId: "EVT-000" }, paid, paidSecond]);
   assert.equal(result.creditedXof, 111.57);
   assert.equal(result.eventCount, 3);
   assert.throws(() => summarizeVerifiedIncomeEvents([paid, paid]), /duplicate_event_id/);
