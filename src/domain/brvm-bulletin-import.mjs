@@ -8,22 +8,22 @@ const OFFICIAL_BULLETIN_HOSTS = new Set(["www.brvm.org", "bfin.brvm.org"]);
 function parseFrenchNumber(value) {
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
   if (typeof value !== "string") return null;
-  const normalized = value.trim().replace(/[\\u00a0\\u202f]/g, " ");
+  const normalized = value.trim().replace(/[\u00a0\u202f]/g, " ");
   if (!normalized || normalized === "—" || normalized === "-") return null;
 
   // French bulletin convention: spaces group thousands and comma marks decimals.
   // Reject malformed groups instead of silently deleting arbitrary whitespace.
-  const match = normalized.match(/^(-?)(\\d+|\\d{1,3}(?: \\d{3})+)(?:,(\\d+))?$/);
+  const match = normalized.match(/^(-?)(\d+|\d{1,3}(?: \d{3})+)(?:,(\d+))?$/);
   if (!match) return null;
   const integer = match[2].replace(/ /g, "");
-  const canonical = `${match[1]}${integer}${match[3] === undefined ? "" : `.${match[3]}`}`;
+  const canonical = match[1] + integer + (match[3] === undefined ? "" : "." + match[3]);
   const parsed = Number(canonical);
   return Number.isFinite(parsed) ? parsed : null;
 }
 
 function isValidDate(value) {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T00:00:00.000Z`);
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00.000Z");
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
