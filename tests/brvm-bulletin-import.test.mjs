@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeBulletinEquityRow, parseFrenchNumber } from "../src/domain/brvm-bulletin-import.mjs";
+import { normalizeBulletinBondRow, normalizeBulletinEquityRow, parseFrenchNumber } from "../src/domain/brvm-bulletin-import.mjs";
 import { isEligibleForAnalysis } from "../src/domain/market-data.mjs";
 
 const bulletin = {
@@ -36,7 +36,6 @@ test("normalizes an extracted official bulletin row with date and provenance", (
 });
 
 test("matches the independently published NSBC example without promoting it to verified data", () => {
-  // BRVM BOC 2026-12-18, page 4: NSBC close 16 200, volume 380, variation -1.22%.
   const result = normalizeBulletinEquityRow(row, bulletin);
   assert.equal(result.accepted, true);
   assert.equal(result.observation.value, 16200);
@@ -76,4 +75,45 @@ test("rejects missing source URL instead of inventing provenance", () => {
   const result = normalizeBulletinEquityRow(row, { sessionDate: bulletin.sessionDate });
   assert.equal(result.accepted, false);
   assert.ok(result.errors.includes("document_url_invalid"));
+});
+
+test("normalizes a bond price and accrued coupon without calculating a yield", () => {
+  const result = normalizeBulletinBondRow({
+    code: "BIDC.O7",
+    instrumentType: "corporate_bond",
+    price: "5 000",
+    accruedCoupon: "7,27",
+    maturityDate: "2029-09-20",
+    page: 8,
+  }, bulletin);
+  assert.equal(result.accepted, true);
+  assert.equal(result.observation.instrumentId, "BIDC.O7");
+  assert.equal(result.observation.value, 5000);
+  assert.equal(result.observation.extractedFields.accruedCoupon, 7.27);
+  assert.equal(result.observation.provenance.maturityDate, "2029-09-20");
+  assert.equal(result.observation.verificationStatus, "unverified");
+});
+
+test("rejects invalid bond fields and keeps missing optional coupon distinct", () => {
+  const invalid = normalizeBulletinBondRow({
+    code: "bad code",
+    instrumentType: "equity",
+    price: "0",
+    accruedCoupon: "-2",
+    maturityDate: "2029-02-30",
+  }, bulletin);
+  assert.equal(invalid.accepted, false);
+  assert.ok(invalid.errors.includes("instrument_code_invalid"));
+  assert.ok(invalid.errors.includes("bond_instrument_type_invalid"));
+  assert.ok(invalid.errors.includes("bond_price_invalid"));
+  assert.ok(invalid.errors.includes("accrued_coupon_invalid"));
+  assert.ok(invalid.errors.includes("maturity_date_invalid"));
+
+  const missingCoupon = normalizeBulletinBondRow({
+    code: "AFHB.O1",
+    instrumentType: "sovereign_bond",
+    price: "10 000",
+  }, bulletin);
+  assert.equal(missingCoupon.accepted, true);
+  assert.equal(missingCoupon.observation.extractedFields.accruedCoupon, null);
 });
