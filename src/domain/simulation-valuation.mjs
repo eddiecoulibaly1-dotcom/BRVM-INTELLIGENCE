@@ -75,6 +75,10 @@ export function getSimulationValuation(
     }, 0)
     : null;
   const unrealizedPnl = complete ? marketValue - accounting.invested : null;
+  const totalPortfolioValue = complete ? portfolio.cash + marketValue : null;
+  if (totalPortfolioValue !== null && !Number.isSafeInteger(totalPortfolioValue)) {
+    throw new RangeError("portfolio_total_value_exceeds_safe_integer");
+  }
 
   return Object.freeze({
     currency: "XOF",
@@ -84,7 +88,7 @@ export function getSimulationValuation(
     cash: portfolio.cash,
     investedCostBasis: accounting.invested,
     marketValue,
-    totalPortfolioValue: complete ? portfolio.cash + marketValue : null,
+    totalPortfolioValue,
     unrealizedPnl,
     missingInstrumentIds: Object.freeze(missing),
     positions: Object.freeze(positions),
