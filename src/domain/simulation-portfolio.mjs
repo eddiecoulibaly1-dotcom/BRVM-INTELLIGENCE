@@ -1,4 +1,4 @@
-import { isEligibleForAnalysis } from "./market-data.mjs";
+import { isEligibleForAnalysis, isObservationFresh } from "./market-data.mjs";
 
 export const DEFAULT_SIMULATION_CAPITAL_XOF = 500_000;
 export const DEFAULT_RISK_PROFILE = "balanced";
@@ -69,8 +69,11 @@ function inspectPortfolioAccounting(portfolio) {
  * Adds a virtual position only from a trusted, verified market observation.
  * This is an in-memory calculation: it never submits an order.
  */
-export function simulateBuy(portfolio, observation, quantity) {
+export function simulateBuy(portfolio, observation, quantity, { now = Date.now(), maxAgeMs = 24 * 60 * 60 * 1000 } = {}) {
   inspectPortfolioAccounting(portfolio);
+  if (!isObservationFresh(observation, { now, maxAgeMs })) {
+    throw new Error("market_observation_stale_or_future");
+  }
   if (!isEligibleForAnalysis(observation)) {
     throw new Error("market_observation_not_verified");
   }

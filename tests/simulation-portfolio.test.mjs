@@ -11,7 +11,7 @@ const verifiedObservation = {
   instrumentType: "equity",
   value: 2500,
   currency: "XOF",
-  observedAt: "2026-12-18T10:00:00.000Z",
+  observedAt: new Date().toISOString(),
   source: { name: "Test fixture only", url: "https://example.org/fixture" },
   verificationStatus: "verified",
 };
@@ -136,4 +136,22 @@ test("rejects duplicate instrument positions and negative cash", () => {
   };
   assert.throws(() => getSimulationSummary(duplicated), /portfolio_position_invalid_or_duplicated/);
   assert.throws(() => getSimulationSummary({ ...portfolio, cash: -1 }), /portfolio_accounting_fields_invalid/);
+});
+
+test("rejects stale observations before a simulated purchase", () => {
+  const portfolio = createSimulationPortfolio();
+  const stale = { ...verifiedObservation, observedAt: "2026-12-18T10:00:00.000Z" };
+  assert.throws(
+    () => simulateBuy(portfolio, stale, 1, { now: Date.parse("2026-12-21T15:00:00.000Z"), maxAgeMs: 60 * 60 * 1000 }),
+    /market_observation_stale_or_future/
+  );
+});
+
+test("rejects observations dated after the simulation clock", () => {
+  const portfolio = createSimulationPortfolio();
+  const future = { ...verifiedObservation, observedAt: "2026-12-22T10:00:00.000Z" };
+  assert.throws(
+    () => simulateBuy(portfolio, future, 1, { now: Date.parse("2026-12-21T15:00:00.000Z") }),
+    /market_observation_stale_or_future/
+  );
 });
