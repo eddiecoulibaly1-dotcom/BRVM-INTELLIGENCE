@@ -23,20 +23,24 @@ test("only paid and human-verified event is cash eligible", () => {
   assert.equal(result.cashCreditXof, 111.56);
 });
 
-test("rejects paid event without payment date and invalid amount", () => {
+test("rejects paid event without payment date, invalid amount and excess precision", () => {
   assert.match(validateIncomeEvent({ ...base, status: "paid", verificationStatus: "verified" }).errors.join(","), /payment_date_required_for_paid/);
-  assert.match(validateIncomeEvent({ ...base, amountXof: 0 }).errors.join(","), /positive_amount_required/);
+  assert.match(validateIncomeEvent({ ...base, amountXof: 0 }).errors.join(","), /amount_must_be_positive/);
+  assert.match(validateIncomeEvent({ ...base, amountXof: 1.001 }).errors.join(","), /amount_must_be_positive/);
 });
 
-test("rejects untrusted source and impossible date", () => {
+test("validates real ISO calendar dates and rejects untrusted sources", () => {
+  assert.equal(validateIncomeEvent({ ...base, eventDate: "2026-12-21" }).valid, true);
   assert.match(validateIncomeEvent({ ...base, source: { url: "https://example.com/event" } }).errors.join(","), /source_url_not_allowed/);
   assert.match(validateIncomeEvent({ ...base, eventDate: "2026-02-30" }).errors.join(","), /event_date_invalid/);
 });
 
-test("aggregates paid verified events once and rejects duplicate identifiers", () => {
+test("aggregates fractional XOF amounts in integer minor units and rejects duplicate identifiers", () => {
   const paid = { ...base, status: "paid", paymentDate: "2026-12-21", verificationStatus: "verified" };
-  const result = summarizeVerifiedIncomeEvents([base, paid]);
-  assert.equal(result.creditedXof, 111.56);
-  assert.equal(result.eventCount, 2);
+  const paidSecond = { ...paid, eventId: "EVT-002", amountXof: 0.01 };
+  const result = summarizeVerifiedIncomeEvents([{ ...base, eventId: "EVT-000" }, paid, paidSecond]);
+  assert.equal(result.creditedXof, 111.57);
+  assert.equal(result.eventCount, 3);
   assert.throws(() => summarizeVerifiedIncomeEvents([paid, paid]), /duplicate_event_id/);
+  assert.throws(() => summarizeVerifiedIncomeEvents([paid, { ...paidSecond, amountXof: Number.MAX_SAFE_INTEGER }]), /amount_must_be_positive/);
 });
