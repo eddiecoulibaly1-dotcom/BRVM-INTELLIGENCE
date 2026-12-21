@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import { assessMarketObservation, listMarketSources } from "../src/domain/market-source-adapter.mjs";
 
 const valid = {
-  sourceId: "brvm-government-bonds",
+  sourceId: "brvm-all-listed-bonds",
   instrumentId: "BIDC.O6",
   metric: "official_reference_price",
   value: 2983,
   unit: "XOF",
   observedAt: "2026-12-18",
   publishedAt: "2026-12-18",
-  evidenceUrl: "https://www.brvm.org/fr/cours-obligations/20"
+  evidenceUrl: "https://www.brvm.org/fr/cours-obligations/0"
 };
 
 test("official source registry is explicit and not falsely marked connected", () => {
@@ -45,4 +45,15 @@ test("rejects future publication and off-domain evidence", () => {
   assert.ok(future.errors.includes("publication_after_observation"));
   const offDomain = assessMarketObservation({ ...valid, evidenceUrl: "https://example.com/fake.pdf" });
   assert.ok(offDomain.errors.includes("evidence_url_not_allowed"));
+});
+
+test("registers official all-bonds and regional-bonds pages without enabling ingestion", () => {
+  const sources = listMarketSources();
+  const all = sources.find((source) => source.id === "brvm-all-listed-bonds");
+  const regional = sources.find((source) => source.id === "brvm-regional-bonds");
+  assert.equal(all.url, "https://www.brvm.org/fr/cours-obligations/0");
+  assert.equal(regional.url, "https://www.brvm.org/fr/cours-obligations/21");
+  assert.equal(all.connected, false);
+  assert.equal(regional.connected, false);
+  assert.equal(all.ingestion, "manual_document_import");
 });

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { createSimulationPortfolio, getSimulationSummary } from "./domain/simulation-portfolio.mjs";
 import { getAiReadinessSummary } from "./domain/ai-model-routing.mjs";
 import { BRVM_BOC_2026_12_18, validateBrvmBulletinSnapshot } from "./domain/brvm-bulletin-snapshot.mjs";
+import { BRVM_SESSION_STATUS_2026_12_21, validateBrvmSessionStatus } from "./domain/brvm-session-status.mjs";
 import { BRVM_INDEX_HISTORY } from "./domain/brvm-index-history.mjs";
 import { BRVM_MARKET_ACTIVITY_2026_12_17, validateBrvmMarketActivity } from "./domain/brvm-market-activity.mjs";
 import { BRVM_MARKET_TOTALS_2026_12_18, validateBrvmMarketTotals } from "./domain/brvm-market-totals.mjs";
@@ -29,6 +30,7 @@ function App() {
   const portfolioSummary = useMemo(() => getSimulationSummary(portfolio), [portfolio]);
   const aiReadiness = useMemo(() => getAiReadinessSummary([]), []);
   const bulletinStatus = useMemo(() => validateBrvmBulletinSnapshot(BRVM_BOC_2026_12_18), []);
+  const sessionStatus = useMemo(() => validateBrvmSessionStatus(BRVM_SESSION_STATUS_2026_12_21), []);
   const marketActivityStatus = useMemo(() => validateBrvmMarketActivity(BRVM_MARKET_ACTIVITY_2026_12_17), []);
   const marketTotalsStatus = useMemo(() => validateBrvmMarketTotals(BRVM_MARKET_TOTALS_2026_12_18), []);
   const marketLeadersStatus = useMemo(() => validateBrvmMarketLeaders(BRVM_MARKET_LEADERS_2026_12_18), []);
@@ -50,7 +52,7 @@ function App() {
     <main className="main">
       <header className="topbar">
         <div><span className="eyebrow">MARCHÉS FINANCIERS · UEMOA</span><h1>Vue d’ensemble</h1></div>
-        <div className="top-actions"><span className="market-status"><i/> Sources non connectées</span><button className="icon-btn" aria-label="Notifications"><Bell size={18}/></button><div className="avatar">BI</div></div>
+        <div className="top-actions"><span className="market-status" title={sessionStatus.valid ? `Statut BRVM observé le ${BRVM_SESSION_STATUS_2026_12_21.observedAt}; dernières données du ${BRVM_SESSION_STATUS_2026_12_21.latestMarketDataDate}. Flux temps réel non connecté.` : "Statut de séance non validé"}><i/> {sessionStatus.valid ? (BRVM_SESSION_STATUS_2026_12_21.sessionStatus === "closed" ? "Séance fermée · données au 18/12" : "Séance ouverte · données différées") : "Statut de séance non vérifié"}</span><button className="icon-btn" aria-label="Notifications"><Bell size={18}/></button><div className="avatar">BI</div></div>
       </header>
 
       <section className="welcome">
