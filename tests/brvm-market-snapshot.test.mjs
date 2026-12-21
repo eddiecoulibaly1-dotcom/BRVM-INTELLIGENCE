@@ -4,13 +4,13 @@ import { normalizeBrvmMarketSnapshot } from "../src/domain/brvm-market-snapshot.
 
 const valid = {
   sourceUrl: "https://www.brvm.org/fr/bulletins-officiels-de-la-cote",
-  observedAt: "2026-12-21T11:15:00Z",
-  delayedMinutes: 15,
-  sessionStatus: "open",
+  observedAt: "2026-12-21T15:24:00Z",
+  delayedMinutes: 0,
+  sessionStatus: "closed",
   instruments: [{ symbol: "NSBC", price: 16200, changePct: -0.62 }],
 };
 
-test("normalizes a delayed snapshot but never verifies its quotes", () => {
+test("normalizes an official BRVM snapshot but never verifies its quotes", () => {
   const result = normalizeBrvmMarketSnapshot(valid);
   assert.equal(result.accepted, true);
   assert.equal(result.currency, "XOF");
@@ -18,10 +18,32 @@ test("normalizes a delayed snapshot but never verifies its quotes", () => {
   assert.equal(result.nextRequiredAction, "official_bulletin_reconciliation");
 });
 
-test("rejects insecure or missing source URLs", () => {
-  const result = normalizeBrvmMarketSnapshot({ ...valid, sourceUrl: "http://example.com" });
+test("accepts the canonical BRVM apex domain over HTTPS", () => {
+  const result = normalizeBrvmMarketSnapshot({
+    ...valid,
+    sourceUrl: "https://brvm.org/fr/bulletins-officiels-de-la-cote",
+  });
+  assert.equal(result.accepted, true);
+});
+
+test("rejects insecure source URLs", () => {
+  const result = normalizeBrvmMarketSnapshot({ ...valid, sourceUrl: "http://www.brvm.org" });
   assert.equal(result.accepted, false);
   assert.ok(result.errors.includes("official_https_source_required"));
+});
+
+test("rejects HTTPS URLs outside the BRVM host allowlist", () => {
+  for (const sourceUrl of [
+    "https://brvm.org.attacker.example/market",
+    "https://brvm.example/market",
+    "https://attacker.example/?next=https://www.brvm.org",
+    "https://user:password@www.brvm.org/market",
+    "https://www.brvm.org:8443/market",
+  ]) {
+    const result = normalizeBrvmMarketSnapshot({ ...valid, sourceUrl });
+    assert.equal(result.accepted, false, sourceUrl);
+    assert.ok(result.errors.includes("official_brvm_host_required"), sourceUrl);
+  }
 });
 
 test("rejects malformed timestamps and negative delay", () => {
@@ -51,4 +73,11 @@ test("rejects empty instrument lists and unknown session status", () => {
   assert.equal(result.accepted, false);
   assert.ok(result.errors.includes("instruments_required"));
   assert.ok(result.errors.includes("session_status_invalid"));
+});
+
+test("rejects arrays as snapshots", () => {
+  assert.deepEqual(normalizeBrvmMarketSnapshot([]), {
+    accepted: false,
+    errors: ["snapshot_required"],
+  });
 });
