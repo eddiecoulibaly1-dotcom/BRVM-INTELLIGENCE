@@ -28,7 +28,9 @@ function validateBulletinSource(bulletin, errors) {
   if (!bulletin || !isValidDate(bulletin.sessionDate)) errors.push("session_date_invalid");
   try {
     const sourceUrl = new URL(bulletin?.documentUrl);
-    if (sourceUrl.protocol !== "https:" || !OFFICIAL_BULLETIN_HOSTS.has(sourceUrl.hostname)) {
+    if (sourceUrl.protocol !== "https:" ||
+        !OFFICIAL_BULLETIN_HOSTS.has(sourceUrl.hostname.toLowerCase()) ||
+        sourceUrl.username !== "" || sourceUrl.password !== "" || sourceUrl.port !== "") {
       errors.push("document_url_not_official_https");
       return null;
     }

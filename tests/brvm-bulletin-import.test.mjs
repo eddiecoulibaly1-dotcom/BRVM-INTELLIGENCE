@@ -117,3 +117,24 @@ test("rejects invalid bond fields and keeps missing optional coupon distinct", (
   assert.equal(missingCoupon.accepted, true);
   assert.equal(missingCoupon.observation.extractedFields.accruedCoupon, null);
 });
+
+test("rejects credentialed and non-standard-port official-looking bulletin URLs", () => {
+  for (const documentUrl of [
+    "https://user:password@www.brvm.org/sites/default/files/boc.pdf",
+    "https://www.brvm.org:8443/sites/default/files/boc.pdf",
+    "https://user@bfin.brvm.org/boc/BOC_JOUR/BOC_20261218.pdf",
+  ]) {
+    const result = normalizeBulletinEquityRow(row, { ...bulletin, documentUrl });
+    assert.equal(result.accepted, false, documentUrl);
+    assert.ok(result.errors.includes("document_url_not_official_https"), documentUrl);
+  }
+});
+
+test("accepts the official BRVM bulletin delivery host bfin.brvm.org", () => {
+  const result = normalizeBulletinEquityRow(row, {
+    ...bulletin,
+    documentUrl: "https://bfin.brvm.org/boc/BOC_JOUR/BOC_20261218.pdf",
+  });
+  assert.equal(result.accepted, true);
+  assert.equal(result.observation.verificationStatus, "unverified");
+});

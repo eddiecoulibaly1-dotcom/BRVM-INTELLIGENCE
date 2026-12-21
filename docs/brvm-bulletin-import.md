@@ -4,7 +4,7 @@ Les fonctions de `src/domain/brvm-bulletin-import.mjs` normalisent des lignes **
 
 ## Actions
 
-Champs requis : date de séance ISO `YYYY-MM-DD`, URL HTTPS sur `www.brvm.org` ou `bfin.brvm.org`, symbole, cours de clôture positif, volume entier non négatif et variation journalière.
+Champs requis : date de séance ISO `YYYY-MM-DD`, URL HTTPS sur `www.brvm.org` ou `bfin.brvm.org`, sans identifiants intégrés ni port non standard, symbole, cours de clôture positif, volume entier non négatif et variation journalière.
 
 Les montants suivent la convention française : espaces (y compris insécables) pour les milliers et virgule pour les décimales. Les groupes incomplets et séparateurs ambigus sont rejetés.
 
@@ -27,5 +27,7 @@ Toutes les lignes normalisées reçoivent `verificationStatus: "unverified"` et 
 La normalisation ne prouve pas l'authenticité d'une cotation. Aucune valeur de démonstration ne doit être affichée comme cours réel.
 
 ## Limites actuelles
+
+Le contrôle d'autorité URL rejette les identifiants utilisateur/mot de passe et les ports non standards, même sur un nom d'hôte autorisé. Il ne suit pas lui-même les redirections HTTP : le futur client de téléchargement devra revalider chaque destination après redirection et limiter les redirections.
 
 Le téléchargement PDF, l'extraction PDF/OCR, l'archivage immuable, les empreintes documentaires, le rapprochement indépendant et la connexion à un flux BRVM ne sont pas implémentés. Aucun rendement obligataire n'est estimé à partir du seul cours et coupon couru.
