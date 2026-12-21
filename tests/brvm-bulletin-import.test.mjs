@@ -9,11 +9,19 @@ const bulletin = {
 };
 const row = { symbol: "NSBC", close: "16 200", volume: "380", dailyVariation: "-1,22", page: 4 };
 
-test("parses French formatted numbers without changing their value", () => {
+test("parses official French bulletin number conventions", () => {
   assert.equal(parseFrenchNumber("16 200"), 16200);
   assert.equal(parseFrenchNumber("6 222 855"), 6222855);
   assert.equal(parseFrenchNumber("-1,22"), -1.22);
+  assert.equal(parseFrenchNumber("0,00"), 0);
   assert.equal(parseFrenchNumber("—"), null);
+  assert.equal(parseFrenchNumber(16200), 16200);
+});
+
+test("rejects malformed grouping instead of silently changing the amount", () => {
+  for (const malformed of ["1 2", "16 20", "1 2345", "1.234", "1,2,3", "12 34 567", "1  234"]) {
+    assert.equal(parseFrenchNumber(malformed), null, `should reject ${JSON.stringify(malformed)}`);
+  }
 });
 
 test("normalizes an extracted official bulletin row with date and provenance", () => {
@@ -25,6 +33,16 @@ test("normalizes an extracted official bulletin row with date and provenance", (
   assert.equal(result.observation.observedAt, "2026-12-18");
   assert.equal(result.observation.extractedFields.volume, 380);
   assert.equal(result.observation.provenance.page, 4);
+});
+
+test("matches the independently published NSBC example without promoting it to verified data", () => {
+  // BRVM BOC 2026-12-18, page 4: NSBC close 16 200, volume 380, variation -1.22%.
+  const result = normalizeBulletinEquityRow(row, bulletin);
+  assert.equal(result.accepted, true);
+  assert.equal(result.observation.value, 16200);
+  assert.equal(result.observation.extractedFields.volume, 380);
+  assert.equal(result.observation.extractedFields.dailyVariationPercent, -1.22);
+  assert.equal(result.observation.verificationStatus, "unverified");
 });
 
 test("normalized rows remain ineligible until independently reconciled", () => {
