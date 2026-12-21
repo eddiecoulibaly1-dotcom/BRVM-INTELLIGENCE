@@ -1,6 +1,8 @@
 const OFFICIAL_SOURCES = Object.freeze([
   { id: "brvm-equities", name: "BRVM — bulletins officiels de la cote", url: "https://www.brvm.org/fr/bulletins-officiels-de-la-cote", domain: "www.brvm.org", instruments: ["equity", "listed_bond"], ingestion: "manual_document_import", connected: false },
   { id: "brvm-government-bonds", name: "BRVM — obligations d'État", url: "https://www.brvm.org/fr/cours-obligations/20", domain: "www.brvm.org", instruments: ["government_bond"], ingestion: "manual_document_import", connected: false },
+  { id: "brvm-all-listed-bonds", name: "BRVM — toutes les obligations cotées", url: "https://www.brvm.org/fr/cours-obligations/0", domain: "www.brvm.org", instruments: ["listed_bond", "government_bond", "regional_bond", "corporate_bond"], ingestion: "manual_document_import", connected: false },
+  { id: "brvm-regional-bonds", name: "BRVM — obligations régionales", url: "https://www.brvm.org/fr/cours-obligations/21", domain: "www.brvm.org", instruments: ["regional_bond"], ingestion: "manual_document_import", connected: false },
   { id: "umoa-titres-issuance", name: "UMOA-Titres — émissions et adjudications", url: "https://umoatitres.org/emissions/", domain: "umoatitres.org", instruments: ["BAT", "OAT"], ingestion: "manual_document_import", connected: false }
 ]);
 
