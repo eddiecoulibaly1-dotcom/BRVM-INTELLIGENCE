@@ -71,11 +71,11 @@ function inspectPortfolioAccounting(portfolio) {
  */
 export function simulateBuy(portfolio, observation, quantity, { now = Date.now(), maxAgeMs = 24 * 60 * 60 * 1000 } = {}) {
   inspectPortfolioAccounting(portfolio);
-  if (!isEligibleForAnalysis(observation)) {
-    throw new Error("market_observation_not_verified");
-  }
   if (!isObservationFresh(observation, { now, maxAgeMs })) {
     throw new Error("market_observation_stale_or_future");
+  }
+  if (!isEligibleForAnalysis(observation)) {
+    throw new Error("market_observation_not_verified");
   }
   if (!Number.isSafeInteger(quantity) || quantity <= 0) {
     throw new RangeError("quantity_must_be_positive_integer");
