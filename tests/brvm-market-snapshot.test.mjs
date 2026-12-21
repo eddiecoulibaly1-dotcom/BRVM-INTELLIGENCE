@@ -53,6 +53,37 @@ test("rejects malformed timestamps and negative delay", () => {
   assert.ok(result.errors.includes("delay_minutes_invalid"));
 });
 
+test("rejects impossible calendar dates and out-of-range time components", () => {
+  for (const observedAt of [
+    "2026-02-30T12:00:00Z",
+    "2026-13-01T12:00:00Z",
+    "2026-12-21T24:00:00Z",
+    "2026-12-21T12:60:00Z",
+    "2026-12-21T12:00:60Z",
+  ]) {
+    const result = normalizeBrvmMarketSnapshot({ ...valid, observedAt });
+    assert.equal(result.accepted, false, observedAt);
+    assert.ok(result.errors.includes("observed_at_invalid"), observedAt);
+  }
+});
+
+test("accepts valid fractional seconds", () => {
+  const result = normalizeBrvmMarketSnapshot({ ...valid, observedAt: "2026-12-21T15:24:00.125Z" });
+  assert.equal(result.accepted, true);
+});
+
+test("rejects duplicate instrument symbols to avoid ambiguous snapshots", () => {
+  const result = normalizeBrvmMarketSnapshot({
+    ...valid,
+    instruments: [
+      { symbol: "NSBC", price: 16200 },
+      { symbol: "NSBC", price: 16100 },
+    ],
+  });
+  assert.equal(result.accepted, false);
+  assert.ok(result.errors.includes("instrument_symbol_duplicate:1"));
+});
+
 test("rejects invalid symbols, non-positive prices and non-finite changes", () => {
   const result = normalizeBrvmMarketSnapshot({
     ...valid,
