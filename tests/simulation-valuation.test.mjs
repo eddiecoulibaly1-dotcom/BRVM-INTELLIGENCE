@@ -87,3 +87,26 @@ test("supports an empty portfolio without inventing market data", () => {
   assert.equal(result.totalPortfolioValue, 500000);
   assert.equal(result.unrealizedPnl, 0);
 });
+
+
+test("rejects a total portfolio value that exceeds the safe integer range", () => {
+  const portfolio = {
+    currency: "XOF",
+    mode: "simulation_only",
+    riskProfile: "balanced",
+    initialCapital: 2,
+    cash: 1,
+    positions: [{
+      instrumentId: "TEST-EQUITY",
+      instrumentType: "equity",
+      quantity: 1,
+      invested: 1,
+      currency: "XOF",
+    }],
+  };
+  const market = observation("TEST-EQUITY", Number.MAX_SAFE_INTEGER);
+  assert.throws(
+    () => getSimulationValuation(portfolio, [market], { now }),
+    /portfolio_total_value_exceeds_safe_integer/
+  );
+});
