@@ -2,7 +2,7 @@
  * Contract for delayed BRVM market snapshots.
  * Values remain unverified until reconciled with an official bulletin.
  */
-const ISO_INSTANT = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/;
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 const SYMBOL = /^[A-Z0-9]{2,12}$/;
 const OFFICIAL_BRVM_HOSTS = new Set(["brvm.org", "www.brvm.org"]);
 
@@ -39,11 +39,11 @@ export function normalizeBrvmMarketSnapshot(input) {
   if (Array.isArray(input.instruments)) {
     input.instruments.forEach((row, index) => {
       if (!row || typeof row !== "object" || !SYMBOL.test(row.symbol ?? "")) {
-        errors.push(`instrument_symbol_invalid:${index}`);
+        errors.push(\`instrument_symbol_invalid:\${index}\`);
         return;
       }
-      if (typeof row.price !== "number" || !Number.isFinite(row.price) || row.price <= 0) errors.push(`instrument_price_invalid:${index}`);
-      if (row.changePct !== null && row.changePct !== undefined && (typeof row.changePct !== "number" || !Number.isFinite(row.changePct))) errors.push(`instrument_change_invalid:${index}`);
+      if (typeof row.price !== "number" || !Number.isFinite(row.price) || row.price <= 0) errors.push(\`instrument_price_invalid:\${index}\`);
+      if (row.changePct !== null && row.changePct !== undefined && (typeof row.changePct !== "number" || !Number.isFinite(row.changePct))) errors.push(\`instrument_change_invalid:\${index}\`);
       instruments.push({
         symbol: row.symbol,
         price: row.price,
