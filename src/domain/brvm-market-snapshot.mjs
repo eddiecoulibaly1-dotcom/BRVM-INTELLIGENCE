@@ -1,0 +1,50 @@
+/**
+ * Contract for delayed BRVM market snapshots.
+ * Values remain unverified until reconciled with an official bulletin.
+ */
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
+const SYMBOL = /^[A-Z0-9]{2,12}$/;
+
+export function normalizeBrvmMarketSnapshot(input) {
+  const errors = [];
+  if (!input || typeof input !== "object") {
+    return { accepted: false, errors: ["snapshot_required"] };
+  }
+  if (typeof input.sourceUrl !== "string" || !/^https:\/\//i.test(input.sourceUrl)) errors.push("official_https_source_required");
+  if (typeof input.observedAt !== "string" || !ISO_INSTANT.test(input.observedAt) || Number.isNaN(Date.parse(input.observedAt))) errors.push("observed_at_invalid");
+  if (!Number.isInteger(input.delayedMinutes) || input.delayedMinutes < 0) errors.push("delay_minutes_invalid");
+  if (!["open", "closed", "unknown"].includes(input.sessionStatus)) errors.push("session_status_invalid");
+  if (!Array.isArray(input.instruments) || input.instruments.length === 0) errors.push("instruments_required");
+
+  const instruments = [];
+  if (Array.isArray(input.instruments)) {
+    input.instruments.forEach((row, index) => {
+      if (!row || typeof row !== "object" || !SYMBOL.test(row.symbol ?? "")) {
+        errors.push(`instrument_symbol_invalid:${index}`);
+        return;
+      }
+      if (typeof row.price !== "number" || !Number.isFinite(row.price) || row.price <= 0) errors.push(`instrument_price_invalid:${index}`);
+      if (row.changePct !== null && row.changePct !== undefined && (typeof row.changePct !== "number" || !Number.isFinite(row.changePct))) errors.push(`instrument_change_invalid:${index}`);
+      instruments.push({
+        symbol: row.symbol,
+        price: row.price,
+        changePct: row.changePct ?? null,
+        currency: "XOF",
+        dataStatus: "unverified",
+      });
+    });
+  }
+  if (errors.length) return { accepted: false, errors };
+
+  return {
+    accepted: true,
+    sourceUrl: input.sourceUrl,
+    observedAt: input.observedAt,
+    delayedMinutes: input.delayedMinutes,
+    sessionStatus: input.sessionStatus,
+    currency: "XOF",
+    dataStatus: "unverified",
+    instruments,
+    nextRequiredAction: "official_bulletin_reconciliation",
+  };
+}

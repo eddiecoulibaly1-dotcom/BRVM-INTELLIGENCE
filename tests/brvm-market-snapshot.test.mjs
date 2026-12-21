@@ -1,0 +1,54 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { normalizeBrvmMarketSnapshot } from "../src/domain/brvm-market-snapshot.mjs";
+
+const valid = {
+  sourceUrl: "https://www.brvm.org/fr/bulletins-officiels-de-la-cote",
+  observedAt: "2026-12-21T11:15:00Z",
+  delayedMinutes: 15,
+  sessionStatus: "open",
+  instruments: [{ symbol: "NSBC", price: 16200, changePct: -0.62 }],
+};
+
+test("normalizes a delayed snapshot but never verifies its quotes", () => {
+  const result = normalizeBrvmMarketSnapshot(valid);
+  assert.equal(result.accepted, true);
+  assert.equal(result.currency, "XOF");
+  assert.equal(result.instruments[0].dataStatus, "unverified");
+  assert.equal(result.nextRequiredAction, "official_bulletin_reconciliation");
+});
+
+test("rejects insecure or missing source URLs", () => {
+  const result = normalizeBrvmMarketSnapshot({ ...valid, sourceUrl: "http://example.com" });
+  assert.equal(result.accepted, false);
+  assert.ok(result.errors.includes("official_https_source_required"));
+});
+
+test("rejects malformed timestamps and negative delay", () => {
+  const result = normalizeBrvmMarketSnapshot({ ...valid, observedAt: "21/12/2026", delayedMinutes: -1 });
+  assert.equal(result.accepted, false);
+  assert.ok(result.errors.includes("observed_at_invalid"));
+  assert.ok(result.errors.includes("delay_minutes_invalid"));
+});
+
+test("rejects invalid symbols, non-positive prices and non-finite changes", () => {
+  const result = normalizeBrvmMarketSnapshot({
+    ...valid,
+    instruments: [
+      { symbol: "nsbc", price: 16200, changePct: 1 },
+      { symbol: "ABJC", price: 0, changePct: 1 },
+      { symbol: "BICC", price: 10, changePct: Number.NaN },
+    ],
+  });
+  assert.equal(result.accepted, false);
+  assert.ok(result.errors.includes("instrument_symbol_invalid:0"));
+  assert.ok(result.errors.includes("instrument_price_invalid:1"));
+  assert.ok(result.errors.includes("instrument_change_invalid:2"));
+});
+
+test("rejects empty instrument lists and unknown session status", () => {
+  const result = normalizeBrvmMarketSnapshot({ ...valid, instruments: [], sessionStatus: "trading" });
+  assert.equal(result.accepted, false);
+  assert.ok(result.errors.includes("instruments_required"));
+  assert.ok(result.errors.includes("session_status_invalid"));
+});
