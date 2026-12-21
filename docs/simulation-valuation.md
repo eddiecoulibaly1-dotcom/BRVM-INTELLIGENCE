@@ -9,7 +9,7 @@ Le module `getSimulationValuation` calcule la valeur de marché du portefeuille 
 - Le gain/perte latent est la valeur de marché moins le coût d'acquisition comptabilisé.
 - Une observation absente, non vérifiée, invalide, future ou périmée rend la valorisation agrégée indisponible.
 - Les observations en double pour un instrument sont rejetées : aucune sélection arbitraire.
-- Les dépassements de l'entier sûr JavaScript sont rejetés.
+- Les dépassements de l'entier sûr JavaScript sont rejetés, y compris lors de l'addition finale entre trésorerie et valeur de marché.
 - Le résultat reste strictement en mode `simulation_only`; aucune transaction réelle n'est effectuée.
 
 ## Limites
