@@ -1,5 +1,5 @@
 const ALLOWED_HOSTS = new Set(["www.brvm.org", "brvm.org"]);
-const ISO_INSTANT = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/;
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 
 function finiteNonNegative(value, field) {
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
