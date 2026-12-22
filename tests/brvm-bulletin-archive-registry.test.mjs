@@ -56,6 +56,18 @@ test("rejects invalid digest and reviewed-status escalation", () => {
   assert.throws(() => createBrvmBulletinArchiveRecord(escalated), /downloaded-unreviewed/);
 });
 
+test("rejects unapproved source and final URLs", () => {
+  const invalidSource = { ...download, manifest: { ...download.manifest, sourceUrl: "https://evil.example/bulletin.pdf" } };
+  const invalidFinal = { ...download, manifest: { ...download.manifest, finalUrl: "https://evil.example/bulletin.pdf" } };
+  assert.throws(() => createBrvmBulletinArchiveRecord(invalidSource), /approved BRVM/);
+  assert.throws(() => createBrvmBulletinArchiveRecord(invalidFinal), /approved BRVM/);
+});
+
+test("requires an ISO retrieval timestamp with timezone", () => {
+  const invalid = { ...download, manifest: { ...download.manifest, retrievedAt: "2026-12-22 11:00:00" } };
+  assert.throws(() => createBrvmBulletinArchiveRecord(invalid), /ISO timestamp/);
+});
+
 test("requires an explicit storage adapter and its result contract", async () => {
   await assert.rejects(() => persistBrvmBulletin(download, null), /storage adapter/);
   await assert.rejects(() => persistBrvmBulletin(download, {
