@@ -1,6 +1,6 @@
 const SOURCE_URL = "https://bfin.brvm.org/boc/BOC_JOUR/BOC_20261221.pdf";
-const ISO_DATE = /^\\d{4}-\\d{2}-\\d{2}$/;
-const ISO_TIME = /^\\d{2}:\\d{2}$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_TIME = /^\d{2}:\d{2}$/;
 
 export const BRVM_SESSION_NOTICES_2026 = Object.freeze([
   Object.freeze({
