@@ -7,9 +7,11 @@ const DEFAULT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export function classifySourceFreshness({ observedAt, collectedAt, maxAgeMs = DEFAULT_MAX_AGE_MS }) {
   const observed = Date.parse(observedAt);
   const collected = Date.parse(collectedAt);
+  const hasTimezone = (value) => typeof value === "string"
+    && /(Z|[+-]\d{2}:\d{2})$/i.test(value);
+
   if (!Number.isFinite(observed) || !Number.isFinite(collected)
-      || !/(Z|[+-]\\d{2}:\\d{2})$/i.test(observedAt)
-      || !/(Z|[+-]\\d{2}:\\d{2})$/i.test(collectedAt)) {
+      || !hasTimezone(observedAt) || !hasTimezone(collectedAt)) {
     return Object.freeze({ status: "unknown", ageMs: null, reason: "timestamp_missing_or_invalid" });
   }
   if (!Number.isFinite(maxAgeMs) || maxAgeMs < 0) {

@@ -35,3 +35,10 @@ test("requires timezone-aware timestamps", () => {
     collectedAt: "2026-12-22T19:10:00Z"
   }).status, "unknown");
 });
+
+test("accepts explicit ISO timezone offsets", () => {
+  assert.equal(classifySourceFreshness({
+    observedAt: "2026-12-22T19:00:00+00:00",
+    collectedAt: "2026-12-22T19:10:00+00:00"
+  }).status, "fresh");
+});
