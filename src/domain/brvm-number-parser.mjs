@@ -19,6 +19,7 @@ export function parseBrvmNumber(value, { allowPercent = false } = {}) {
   if (!/^[+-]?(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d+)?$/.test(text)) return null;
   const normalized = text.replace(/\./g, "").replace(",", ".");
   const parsed = Number(normalized);
-  if (!Number.isFinite(parsed)) return null;
-  return percent ? parsed / 100 : parsed;
+  if (!Number.isFinite(parsed) || (Number.isInteger(parsed) && !Number.isSafeInteger(parsed))) return null;
+  // Normalize percentage fractions to avoid binary floating-point noise in downstream comparisons.
+  return percent ? Number((parsed / 100).toPrecision(12)) : parsed;
 }
