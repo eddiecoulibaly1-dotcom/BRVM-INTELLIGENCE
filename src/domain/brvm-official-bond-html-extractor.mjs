@@ -42,7 +42,8 @@ export function extractOfficialBrvmBondTable(html) {
   const tables = html.match(/<table\b[^>]*>[\s\S]*?<\/table\s*>/gi) ?? [];
   for (const table of tables) {
     const rowHtml = table.match(/<tr\b[^>]*>[\s\S]*?<\/tr\s*>/gi) ?? [];
-    if (rowHtml.length < 2) continue;
+    // A header-only table is valid: it represents an empty observation, not a missing table.
+    if (rowHtml.length < 1) continue;
     const cells = rowHtml.map(row => (row.match(/<t[hd]\b[^>]*>[\s\S]*?<\/t[hd]\s*>/gi) ?? []).map(textOf));
     const headerIndex = cells.findIndex(row => row.some(cell => ALIASES.code.includes(keyOf(cell))));
     if (headerIndex < 0) continue;
