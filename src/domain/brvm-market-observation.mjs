@@ -1,10 +1,15 @@
 const ALLOWED_HOSTS = new Set(["www.brvm.org", "brvm.org", "bfin.brvm.org"]);
-const ISO_DATE = /^\\d{4}-\\d{2}-\\d{2}$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function validDate(value) {
   if (typeof value !== "string" || !ISO_DATE.test(value)) return false;
   const date = new Date(value + "T00:00:00.000Z");
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function validTimestamp(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return false;
+  return Number.isFinite(Date.parse(value));
 }
 
 export function validateOfficialBrvmObservation(input) {
@@ -18,7 +23,7 @@ export function validateOfficialBrvmObservation(input) {
   if (typeof closePrice !== "number" || !Number.isFinite(closePrice) || closePrice <= 0) errors.push("closePrice must be a positive finite number");
   if (currency !== "XOF") errors.push("currency must be XOF");
   if (!validDate(sessionDate)) errors.push("invalid sessionDate");
-  if (typeof retrievedAt !== "string" || !Number.isFinite(Date.parse(retrievedAt))) errors.push("invalid retrievedAt");
+  if (!validTimestamp(retrievedAt)) errors.push("invalid retrievedAt");
   if (typeof sourceDocumentSha256 !== "string" || !/^[a-f0-9]{64}$/i.test(sourceDocumentSha256)) errors.push("missing or invalid sourceDocumentSha256");
   let parsed;
   try { parsed = new URL(sourceUrl); } catch { errors.push("invalid sourceUrl"); }

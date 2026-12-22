@@ -34,3 +34,12 @@ test("rejects unsupported currencies and malformed symbols", () => {
 test("does not silently accept array inputs", () => {
   assert.equal(validateOfficialBrvmObservation([]).valid, false);
 });
+test("accepts strict ISO date and timestamp formats", () => {
+  assert.equal(validateOfficialBrvmObservation(valid).valid, true);
+  for (const sessionDate of ["18-12-2026", "2026-2-18", "2026-02-30"]) {
+    assert.equal(validateOfficialBrvmObservation({ ...valid, sessionDate }).valid, false);
+  }
+  for (const retrievedAt of ["yesterday", "2026-12-22", "2026-12-22T03:00:00"]) {
+    assert.equal(validateOfficialBrvmObservation({ ...valid, retrievedAt }).valid, false);
+  }
+});
