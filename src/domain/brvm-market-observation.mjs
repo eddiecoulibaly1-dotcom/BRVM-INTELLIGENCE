@@ -22,7 +22,7 @@ export function validateOfficialBrvmObservation(input) {
   const validSymbol = instrumentType === "equity"
     ? typeof symbol === "string" && /^[A-Z0-9]{2,12}$/.test(symbol)
     : instrumentType === "bond"
-      ? typeof symbol === "string" && /^[A-Z0-9]{2,8}\\.O[0-9]{1,2}$/.test(symbol)
+      ? typeof symbol === "string" && /^[A-Z0-9]{2,8}\.O[0-9]{1,2}$/.test(symbol)
       : false;
   if (!validSymbol) errors.push("invalid symbol for instrumentType");
   if (typeof closePrice !== "number" || !Number.isFinite(closePrice) || closePrice <= 0) errors.push("closePrice must be a positive finite number");
