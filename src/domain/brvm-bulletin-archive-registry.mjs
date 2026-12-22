@@ -1,4 +1,7 @@
+import { validateBrvmBulletinUrl } from "./brvm-pdf-ingestion-guard.mjs";
+
 const SHA256_PATTERN = /^[a-f0-9]{64}$/;
+const TIMEZONE_SUFFIX = /(Z|[+-]\d{2}:\d{2})$/;
 
 function validateDownload(download) {
   if (!download || typeof download !== "object") throw new TypeError("download result is required");
@@ -11,14 +14,20 @@ function validateDownload(download) {
   if (!SHA256_PATTERN.test(manifest.sourceDocumentSha256 ?? "")) {
     throw new TypeError("manifest SHA-256 is invalid");
   }
-  if (manifest.byteLength !== bytes.byteLength) {
+  if (!Number.isSafeInteger(manifest.byteLength) || manifest.byteLength !== bytes.byteLength) {
     throw new TypeError("manifest byte length does not match downloaded bytes");
   }
   if (manifest.contentType !== "application/pdf") {
     throw new TypeError("archive accepts PDF documents only");
   }
-  if (typeof manifest.sourceUrl !== "string" || typeof manifest.finalUrl !== "string") {
-    throw new TypeError("source and final URLs are required");
+  if (!validateBrvmBulletinUrl(manifest.sourceUrl).valid ||
+      !validateBrvmBulletinUrl(manifest.finalUrl).valid) {
+    throw new TypeError("archive source and final URLs must be approved BRVM PDF URLs");
+  }
+  if (typeof manifest.retrievedAt !== "string" ||
+      !Number.isFinite(Date.parse(manifest.retrievedAt)) ||
+      !TIMEZONE_SUFFIX.test(manifest.retrievedAt)) {
+    throw new TypeError("retrievedAt must be an ISO timestamp with timezone");
   }
   return { bytes, manifest };
 }
@@ -47,7 +56,7 @@ export function createBrvmBulletinArchiveRecord(download) {
  * The adapter must return { created: boolean }; this function never overwrites.
  */
 export async function persistBrvmBulletin(download, storage) {
-  const { bytes, manifest } = validateDownload(download);
+  const { bytes } = validateDownload(download);
   if (!storage || typeof storage.putIfAbsent !== "function") {
     throw new TypeError("storage adapter with putIfAbsent is required");
   }
