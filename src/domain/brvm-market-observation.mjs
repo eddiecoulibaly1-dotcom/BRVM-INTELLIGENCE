@@ -19,7 +19,12 @@ export function validateOfficialBrvmObservation(input) {
   }
   const { instrumentType, symbol, closePrice, currency, sessionDate, sourceUrl, retrievedAt, sourceDocumentSha256 } = input;
   if (!["equity", "bond"].includes(instrumentType)) errors.push("unsupported instrumentType");
-  if (typeof symbol !== "string" || !/^[A-Z0-9]{2,12}$/.test(symbol)) errors.push("invalid symbol");
+  const validSymbol = instrumentType === "equity"
+    ? typeof symbol === "string" && /^[A-Z0-9]{2,12}$/.test(symbol)
+    : instrumentType === "bond"
+      ? typeof symbol === "string" && /^[A-Z0-9]{2,8}\.O[0-9]{1,2}$/.test(symbol)
+      : false;
+  if (!validSymbol) errors.push("invalid symbol for instrumentType");
   if (typeof closePrice !== "number" || !Number.isFinite(closePrice) || closePrice <= 0) errors.push("closePrice must be a positive finite number");
   if (currency !== "XOF") errors.push("currency must be XOF");
   if (!validDate(sessionDate)) errors.push("invalid sessionDate");
