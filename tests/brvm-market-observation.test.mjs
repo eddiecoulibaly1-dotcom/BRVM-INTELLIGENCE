@@ -43,3 +43,21 @@ test("accepts strict ISO date and timestamp formats", () => {
     assert.equal(validateOfficialBrvmObservation({ ...valid, retrievedAt }).valid, false);
   }
 });
+
+test("accepts official BRVM bond codes with the .O suffix pattern", () => {
+  const bond = {
+    ...valid,
+    instrumentType: "bond",
+    symbol: "AFHB.O1"
+  };
+  assert.equal(validateOfficialBrvmObservation(bond).valid, true);
+  assert.equal(createOfficialBrvmObservation(bond).verificationStatus, "document-backed-unreviewed");
+  assert.equal(validateOfficialBrvmObservation({ ...bond, symbol: "BABS.O1" }).valid, true);
+});
+
+test("keeps equity and bond symbol formats separate", () => {
+  assert.equal(validateOfficialBrvmObservation({ ...valid, symbol: "BICC.O1" }).valid, false);
+  assert.equal(validateOfficialBrvmObservation({ ...valid, instrumentType: "bond", symbol: "AFHB" }).valid, false);
+  assert.equal(validateOfficialBrvmObservation({ ...valid, instrumentType: "bond", symbol: "AFHB.X1" }).valid, false);
+  assert.equal(validateOfficialBrvmObservation({ ...valid, instrumentType: "bond", symbol: "AFHB.O123" }).valid, false);
+});
