@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { evaluateBondCashflowScenario as evaluate } from "../src/domain/bond-cashflow-scenario.mjs";
+const input = { purchaseCostXof: 10000, annualDiscountRatePercent: 5, cashflows: [{years:1,amountXof:500},{years:2,amountXof:10500}] };
+test("hypothetical par scenario", () => { const result = evaluate(input); assert.ok(Math.abs(result.presentValueXof-10000)<1e-8); assert.equal(result.pricingEligible,false); assert.equal(result.status,"hypothetical_scenario"); });
+test("higher discount rate reduces present value", () => assert.ok(evaluate({...input,annualDiscountRatePercent:10}).presentValueXof < evaluate(input).presentValueXof));
+test("missing schedule is rejected", () => assert.throws(()=>evaluate({...input,cashflows:[]}), /invalid_cashflows/));
+test("unordered or duplicate dates rejected", () => assert.throws(()=>evaluate({...input,cashflows:[...input.cashflows].reverse()}), /invalid_cashflow/));
+test("invalid rate and amount rejected", () => {assert.throws(()=>evaluate({...input,annualDiscountRatePercent:-100})); assert.throws(()=>evaluate({...input,purchaseCostXof:0}));});
+test("zero discount equals undiscounted cash flows", () => assert.equal(evaluate({...input,annualDiscountRatePercent:0}).presentValueXof,11000));
