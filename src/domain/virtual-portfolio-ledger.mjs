@@ -10,6 +10,7 @@ function validTimestamp(value) {
 /**
  * Replays a virtual portfolio journal using integer XOF amounts only.
  * Movements are simulations, never brokerage or settlement instructions.
+ * Input order is significant and timestamps must be non-decreasing.
  */
 export function replayVirtualPortfolioLedger({ openingCashXof, movements } = {}) {
   const errors = [];
@@ -19,6 +20,7 @@ export function replayVirtualPortfolioLedger({ openingCashXof, movements } = {})
   if (!Array.isArray(movements)) return { valid: false, errors: ["movements_required"] };
 
   let cashXof = openingCashXof;
+  let lastOccurredAt = null;
   const positions = new Map();
   const ids = new Set();
   const applied = [];
@@ -34,7 +36,16 @@ export function replayVirtualPortfolioLedger({ openingCashXof, movements } = {})
     }
     ids.add(movement.id);
     const beforeErrors = errors.length;
-    if (!validTimestamp(movement.occurredAt)) errors.push("movement_timestamp_invalid");
+    if (!validTimestamp(movement.occurredAt)) {
+      errors.push("movement_timestamp_invalid");
+    } else {
+      const occurredAt = Date.parse(movement.occurredAt);
+      if (lastOccurredAt !== null && occurredAt < lastOccurredAt) {
+        errors.push("movement_timestamp_out_of_order");
+      }
+      lastOccurredAt = occurredAt;
+    }
+
     let cashDelta = 0;
     let instrumentId = null;
     let quantityDelta = 0;
@@ -45,9 +56,12 @@ export function replayVirtualPortfolioLedger({ openingCashXof, movements } = {})
       } else {
         cashDelta = movement.type === "fee" ? -movement.amountXof : movement.amountXof;
       }
-      if (movement.type === "distribution" &&
-          (typeof movement.instrumentId !== "string" || !movement.instrumentId.trim())) {
-        errors.push("instrument_id_required");
+      if (movement.type === "distribution") {
+        if (typeof movement.instrumentId !== "string" || !movement.instrumentId.trim()) {
+          errors.push("instrument_id_required");
+        } else if ((positions.get(movement.instrumentId) ?? 0) <= 0) {
+          errors.push("distribution_without_position");
+        }
       }
     } else if (movement.type === "buy" || movement.type === "sell") {
       instrumentId = movement.instrumentId;
