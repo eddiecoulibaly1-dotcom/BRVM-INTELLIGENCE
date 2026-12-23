@@ -4,9 +4,16 @@ const DATASET_SOURCES = Object.freeze({
   "brvmdata-aggregator": { domain: "brvmdata.com", trust: "third_party_unverified" }
 });
 
+function validDateOnly(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
 function validTimestamp(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return false;
-  return Number.isFinite(Date.parse(value));
+  return validDateOnly(value.slice(0, 10)) && Number.isFinite(Date.parse(value));
 }
 
 export function assessDatasetManifest(manifest) {
@@ -24,15 +31,15 @@ export function assessDatasetManifest(manifest) {
   } else {
     try {
       const url = new URL(manifest.datasetUrl);
-      if (url.protocol !== "https:" || url.username || url.password || url.port || (source && url.hostname !== source.domain)) {
+      if (!source || url.protocol !== "https:" || url.username || url.password || url.port || url.hostname !== source.domain) {
         errors.push("dataset_url_not_allowed");
       }
     } catch {
       errors.push("dataset_url_invalid");
     }
   }
-  if (manifest.dateFrom !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(manifest.dateFrom)) errors.push("date_from_invalid");
-  if (manifest.dateTo !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(manifest.dateTo)) errors.push("date_to_invalid");
+  if (manifest.dateFrom !== undefined && !validDateOnly(manifest.dateFrom)) errors.push("date_from_invalid");
+  if (manifest.dateTo !== undefined && !validDateOnly(manifest.dateTo)) errors.push("date_to_invalid");
   if (manifest.dateFrom && manifest.dateTo && manifest.dateFrom > manifest.dateTo) errors.push("date_range_inverted");
   if (errors.length) return Object.freeze({ accepted: false, errors });
   return Object.freeze({
