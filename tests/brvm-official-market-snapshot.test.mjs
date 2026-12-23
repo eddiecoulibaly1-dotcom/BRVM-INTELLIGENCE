@@ -24,9 +24,11 @@ test("rejects observations later than retrieval", () => {
   const result = normalizeOfficialBrvmSnapshot({ ...valid(), observedAt: "2026-12-23T15:01:00Z" });
   assert.equal(result.errors.includes("observation_after_retrieval"), true);
 });
-test("accepts valid fractional UTC precision", () => {
-  for (const observedAt of ["2026-12-23T14:45:00.1Z", "2026-12-23T14:45:00.12Z", "2026-12-23T14:45:00.123Z"])
-    assert.equal(normalizeOfficialBrvmSnapshot({ ...valid(), observedAt }).valid, true);
+test("accepts valid fractional UTC precision without violating the publication delay", () => {
+  for (const observedAt of ["2026-12-23T14:45:00.1Z", "2026-12-23T14:45:00.12Z", "2026-12-23T14:45:00.123Z"]) {
+    const snapshot = { ...valid(), observedAt, retrievedAt: "2026-12-23T15:00:01Z" };
+    assert.equal(normalizeOfficialBrvmSnapshot(snapshot).valid, true);
+  }
 });
 test("rejects invalid delay and session state", () => {
   assert.equal(normalizeOfficialBrvmSnapshot({ ...valid(), delayMinutes: -1 }).valid, false);
