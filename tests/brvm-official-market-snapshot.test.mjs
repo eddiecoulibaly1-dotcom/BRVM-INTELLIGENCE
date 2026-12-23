@@ -24,11 +24,19 @@ test("rejects non-BRVM and insecure source URLs", () => {
   }
 });
 
-test("rejects malformed timestamps and observations later than retrieval", () => {
-  assert.equal(normalizeOfficialBrvmSnapshot({ ...valid(), observedAt: "23/12/2026" }).valid, false);
+test("rejects malformed timestamps, impossible calendar dates and future observations", () => {
+  for (const observedAt of ["23/12/2026", "2026-02-30T14:45:00Z", "2026-13-01T14:45:00Z", "2026-12-23T25:45:00Z"]) {
+    assert.equal(normalizeOfficialBrvmSnapshot({ ...valid(), observedAt }).valid, false);
+  }
   assert.equal(normalizeOfficialBrvmSnapshot({
     ...valid(), observedAt: "2026-12-23T15:01:00Z"
   }).errors.includes("observation_after_retrieval"), true);
+});
+
+test("accepts equivalent UTC precision without weakening calendar validation", () => {
+  for (const observedAt of ["2026-12-23T14:45:00.1Z", "2026-12-23T14:45:00.12Z", "2026-12-23T14:45:00.123Z"]) {
+    assert.equal(normalizeOfficialBrvmSnapshot({ ...valid(), observedAt }).valid, true);
+  }
 });
 
 test("rejects invalid delay and session state", () => {
