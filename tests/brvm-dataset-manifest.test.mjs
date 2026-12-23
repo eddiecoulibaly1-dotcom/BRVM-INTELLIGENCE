@@ -46,3 +46,10 @@ test("rejects invalid timestamps, row counts and inverted date ranges", () => {
 test("rejects malformed table identifiers", () => {
   assert.ok(assessDatasetManifest({ ...valid, table: "../latest" }).errors.includes("table_name_invalid"));
 });
+
+test("requires dataset coverage bounds to be supplied as a pair", () => {
+  const withoutStart = assessDatasetManifest({ ...valid, dateFrom: undefined });
+  const withoutEnd = assessDatasetManifest({ ...valid, dateTo: undefined });
+  assert.ok(withoutStart.errors.includes("date_range_incomplete"));
+  assert.ok(withoutEnd.errors.includes("date_range_incomplete"));
+});
