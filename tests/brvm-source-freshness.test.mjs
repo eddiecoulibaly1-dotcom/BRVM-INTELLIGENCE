@@ -1,0 +1,8 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { classifyBrvmSourceFreshness } from "../src/domain/brvm-source-freshness.mjs";
+const base = { sourceId: "brvm-session-db", sourceClass: "session_database", retrievedAt: "2026-12-22T22:07:00Z", latestSessionDate: "2026-12-21", latestOfficialBulletinDate: "2026-12-18", now: Date.parse("2026-12-23T10:00:00Z"), maxAgeMs: 24 * 60 * 60 * 1000 };
+test("keeps session freshness separate from official bulletin date", () => { const r = classifyBrvmSourceFreshness(base); assert.equal(r.retrievalStatus, "current"); assert.equal(r.latestSessionDate, "2026-12-21"); assert.equal(r.latestOfficialBulletinDate, "2026-12-18"); assert.equal(r.officialBulletinConfirmed, false); });
+test("does not label a third-party aggregator as an official bulletin", () => { const r = classifyBrvmSourceFreshness({ ...base, sourceClass: "third_party_aggregator" }); assert.equal(r.officialBulletinConfirmed, false); });
+test("marks old retrievals stale under the caller explicit policy", () => { const r = classifyBrvmSourceFreshness({ ...base, retrievedAt: "2026-12-20T22:07:00Z" }); assert.equal(r.retrievalStatus, "stale"); });
+test("fails closed on missing policy, invalid dates and future retrievals", () => { assert.ok(classifyBrvmSourceFreshness({ ...base, maxAgeMs: undefined }).errors.includes("freshness_policy_required")); assert.ok(classifyBrvmSourceFreshness({ ...base, latestSessionDate: "2026-02-30" }).errors.includes("latest_session_date_invalid")); assert.ok(classifyBrvmSourceFreshness({ ...base, retrievedAt: "2026-12-24T00:00:00Z" }).errors.includes("retrieval_in_future")); });
