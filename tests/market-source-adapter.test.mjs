@@ -46,3 +46,17 @@ test("rejects future publication and off-domain evidence", () => {
   const offDomain = assessMarketObservation({ ...valid, evidenceUrl: "https://example.com/fake.pdf" });
   assert.ok(offDomain.errors.includes("evidence_url_not_allowed"));
 });
+
+
+test("rejects evidence URLs containing credentials or non-standard ports", () => {
+  const credentialed = assessMarketObservation({
+    ...valid,
+    evidenceUrl: "https://analyst:secret@www.brvm.org/fr/cours-obligations/20"
+  });
+  assert.ok(credentialed.errors.includes("evidence_url_not_allowed"));
+  const nonStandardPort = assessMarketObservation({
+    ...valid,
+    evidenceUrl: "https://www.brvm.org:8443/fr/cours-obligations/20"
+  });
+  assert.ok(nonStandardPort.errors.includes("evidence_url_not_allowed"));
+});
