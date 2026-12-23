@@ -62,3 +62,18 @@ test("accepts a valid date-only observation", () => {
   const observation = { ...validObservation, observedAt: "2026-12-18" };
   assert.equal(validateMarketObservation(observation).valid, true);
 });
+
+test("rejects explicit non-standard ports and URL fragments", () => {
+  const port = { ...validObservation, source: { name: "Source", url: "https://example.org:8443/data" } };
+  const fragment = { ...validObservation, source: { name: "Source", url: "https://example.org/data#section" } };
+  assert.ok(validateMarketObservation(port).errors.includes("source_url_port_not_allowed"));
+  assert.ok(validateMarketObservation(fragment).errors.includes("source_url_fragment_not_allowed"));
+});
+
+test("rejects a source URL whose host differs from its declared domain", () => {
+  const observation = {
+    ...validObservation,
+    source: { name: "Source", domain: "brvm.org", url: "https://example.org/market-data" },
+  };
+  assert.ok(validateMarketObservation(observation).errors.includes("source_url_domain_mismatch"));
+});
