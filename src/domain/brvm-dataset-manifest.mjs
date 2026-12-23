@@ -5,7 +5,7 @@ const DATASET_SOURCES = Object.freeze({
 });
 
 function validTimestamp(value) {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return false;
   return Number.isFinite(Date.parse(value));
 }
 
@@ -31,8 +31,8 @@ export function assessDatasetManifest(manifest) {
       errors.push("dataset_url_invalid");
     }
   }
-  if (manifest.dateFrom !== undefined && !/^\\d{4}-\\d{2}-\\d{2}$/.test(manifest.dateFrom)) errors.push("date_from_invalid");
-  if (manifest.dateTo !== undefined && !/^\\d{4}-\\d{2}-\\d{2}$/.test(manifest.dateTo)) errors.push("date_to_invalid");
+  if (manifest.dateFrom !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(manifest.dateFrom)) errors.push("date_from_invalid");
+  if (manifest.dateTo !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(manifest.dateTo)) errors.push("date_to_invalid");
   if (manifest.dateFrom && manifest.dateTo && manifest.dateFrom > manifest.dateTo) errors.push("date_range_inverted");
   if (errors.length) return Object.freeze({ accepted: false, errors });
   return Object.freeze({
