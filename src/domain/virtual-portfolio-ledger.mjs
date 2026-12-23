@@ -1,4 +1,4 @@
-const ISO_UTC = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/;
+const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 
 function validTimestamp(value) {
   if (typeof value !== "string" || !ISO_UTC.test(value)) return false;
@@ -33,8 +33,8 @@ export function replayVirtualPortfolioLedger({ openingCashXof, movements } = {})
       continue;
     }
     ids.add(movement.id);
-    if (!validTimestamp(movement.occurredAt)) errors.push("movement_timestamp_invalid");
     const beforeErrors = errors.length;
+    if (!validTimestamp(movement.occurredAt)) errors.push("movement_timestamp_invalid");
     let cashDelta = 0;
     let instrumentId = null;
     let quantityDelta = 0;
