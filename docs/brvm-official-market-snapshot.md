@@ -7,7 +7,7 @@
 ## Contrat d'entrée
 
 - `sourceUrl`: URL HTTPS sur `brvm.org` ou `www.brvm.org`.
-- `observedAt` et `retrievedAt`: horodatages UTC ISO.
+- `observedAt` et `retrievedAt`: horodatages UTC ISO stricts, avec validation du calendrier réel (pas de dates comme le 30 février ni d'heures hors plage).
 - `delayMinutes`: délai d'affichage annoncé, entier positif ou nul.
 - `sessionState`: `open` ou `closed`.
 - `quotes`: symboles, cours XOF entiers et variations journalières numériques.
