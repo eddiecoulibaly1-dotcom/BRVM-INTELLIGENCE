@@ -5,14 +5,14 @@ const DATASET_SOURCES = Object.freeze({
 });
 
 function validDateOnly(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
 function validTimestamp(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value)) return false;
   return validDateOnly(value.slice(0, 10)) && Number.isFinite(Date.parse(value));
 }
 
@@ -38,9 +38,12 @@ export function assessDatasetManifest(manifest) {
       errors.push("dataset_url_invalid");
     }
   }
-  if (manifest.dateFrom !== undefined && !validDateOnly(manifest.dateFrom)) errors.push("date_from_invalid");
-  if (manifest.dateTo !== undefined && !validDateOnly(manifest.dateTo)) errors.push("date_to_invalid");
-  if (manifest.dateFrom && manifest.dateTo && manifest.dateFrom > manifest.dateTo) errors.push("date_range_inverted");
+  const hasDateFrom = manifest.dateFrom !== undefined;
+  const hasDateTo = manifest.dateTo !== undefined;
+  if (hasDateFrom !== hasDateTo) errors.push("date_range_incomplete");
+  if (hasDateFrom && !validDateOnly(manifest.dateFrom)) errors.push("date_from_invalid");
+  if (hasDateTo && !validDateOnly(manifest.dateTo)) errors.push("date_to_invalid");
+  if (hasDateFrom && hasDateTo && manifest.dateFrom > manifest.dateTo) errors.push("date_range_inverted");
   if (errors.length) return Object.freeze({ accepted: false, errors });
   return Object.freeze({
     accepted: true,
