@@ -1,6 +1,6 @@
 const ALLOWED_HOSTS = new Set(["brvm.org", "www.brvm.org", "bfin.brvm.org"]);
-const ISO_DATE = /^\\d{4}-\\d{2}-\\d{2}$/;
-const ISO_UTC = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 
 function validDate(value, pattern) {
   if (typeof value !== "string" || !pattern.test(value)) return false;
@@ -37,7 +37,7 @@ export function validateOfficialBulletinEvidence({
     if (url.protocol !== "https:") errors.push("document_url_https_required");
     if (url.username || url.password || url.port || url.hash) errors.push("document_url_unsafe_components");
     if (!ALLOWED_HOSTS.has(url.hostname.toLowerCase())) errors.push("document_host_not_allowed");
-    if (!/\\.pdf$/i.test(url.pathname)) errors.push("document_pdf_required");
+    if (!/\.pdf$/i.test(url.pathname)) errors.push("document_pdf_required");
     normalizedUrl = url.toString();
   } catch {
     errors.push("document_url_invalid");
