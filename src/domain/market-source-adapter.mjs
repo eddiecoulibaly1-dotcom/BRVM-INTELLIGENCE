@@ -36,7 +36,7 @@ export function assessMarketObservation(observation) {
   if (observation.evidenceUrl) {
     try {
       const url = new URL(observation.evidenceUrl);
-      if (url.protocol !== "https:" || (source && url.hostname !== source.domain)) errors.push("evidence_url_not_allowed");
+      if (url.protocol !== "https:" || url.username || url.password || url.port || (source && url.hostname !== source.domain)) errors.push("evidence_url_not_allowed");
     } catch { errors.push("evidence_url_invalid"); }
   } else {
     errors.push("evidence_url_required");
