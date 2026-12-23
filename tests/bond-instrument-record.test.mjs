@@ -52,3 +52,9 @@ test("does not mark structurally valid metadata as authenticated or pricing elig
   assert.equal(result.pricingEligible, false);
   assert.equal(result.status, "structure_validated_not_authenticated");
 });
+
+test("accepts valid UTC fractional seconds at one to three digits", () => {
+  for (const issueDate of ["2026-01-01T00:00:00.1Z", "2026-01-01T00:00:00.12Z", "2026-01-01T00:00:00.123Z"]) {
+    assert.doesNotThrow(() => validateBondInstrumentRecord({ ...valid, issueDate }));
+  }
+});
