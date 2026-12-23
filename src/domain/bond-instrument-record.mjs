@@ -3,7 +3,8 @@ const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 function validUtc(value) {
   if (typeof value !== "string" || !ISO_UTC.test(value)) return false;
   const date = new Date(value);
-  return Number.isFinite(date.getTime()) && date.toISOString().replace(/\.000Z$/, "Z") === value.replace(/\.0+Z$/, "Z");
+  const canonical = value.replace(/\.(\d{1,3})Z$/, (_, fraction) => `.${fraction.padEnd(3, "0")}Z`).replace(/Z$/, value.includes(".") ? "Z" : ".000Z");
+  return Number.isFinite(date.getTime()) && date.toISOString() === canonical;
 }
 
 function positiveFinite(value, field) {
