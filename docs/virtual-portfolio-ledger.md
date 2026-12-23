@@ -14,6 +14,10 @@ avec aucun courtier et ne transmet aucun ordre.
 - Les ventes augmentent la trésorerie du montant brut diminué des frais.
 - Les distributions documentées augmentent la trésorerie ; aucune distribution
   ou coupon n'est calculé automatiquement.
+- Une distribution exige que l'instrument soit détenu au point correspondant
+  du journal. Le moteur ne déduit aucun coupon ni dividende.
+- Les mouvements doivent être fournis dans un ordre chronologique non décroissant.
+  Les événements ayant le même horodatage conservent leur ordre dans le tableau.
 - Les ventes supérieures aux quantités détenues et les mouvements entraînant une
   trésorerie négative sont rejetés.
 - Les identifiants doivent être uniques et les dates au format UTC ISO.
