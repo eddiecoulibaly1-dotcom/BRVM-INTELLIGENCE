@@ -39,10 +39,19 @@ test("rejects a sale exceeding the simulated position", () => {
 
 test("records distributions as cash without assuming a yield", () => {
   const result = replayVirtualPortfolioLedger({ openingCashXof: 500000, movements: [
+    movement("b1", "buy", { instrumentId: "TEST", quantity: 2, unitPriceXof: 1000 }),
     movement("d1", "distribution", { instrumentId: "TEST", amountXof: 2500 }),
   ] });
   assert.equal(result.valid, true);
-  assert.equal(result.cashXof, 502500);
+  assert.equal(result.cashXof, 500500);
+});
+
+test("rejects distributions when the instrument is not held", () => {
+  const result = replayVirtualPortfolioLedger({ openingCashXof: 500000, movements: [
+    movement("d1", "distribution", { instrumentId: "TEST", amountXof: 2500 }),
+  ] });
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes("distribution_without_position"));
 });
 
 test("applies explicit fees and rejects a negative cash balance", () => {
@@ -65,6 +74,15 @@ test("rejects invalid timestamps, fractional money and unsafe quantities", () =>
   ] });
   assert.ok(result.errors.includes("movement_timestamp_invalid"));
   assert.ok(result.errors.includes("movement_amount_invalid"));
+});
+
+test("rejects out-of-order movement timestamps", () => {
+  const result = replayVirtualPortfolioLedger({ openingCashXof: 500000, movements: [
+    movement("later", "deposit", { amountXof: 100, occurredAt: "2026-12-23T11:00:00Z" }),
+    movement("earlier", "deposit", { amountXof: 100, occurredAt: "2026-12-23T10:30:00Z" }),
+  ] });
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes("movement_timestamp_out_of_order"));
 });
 
 test("rejects malformed opening balances and missing movement collections", () => {
