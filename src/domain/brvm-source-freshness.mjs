@@ -3,8 +3,8 @@
  * It never upgrades an aggregator/session record to an official bulletin.
  */
 const SOURCE_CLASSES = new Set(["official_bulletin", "session_database", "third_party_aggregator"]);
-const ISO_UTC = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/;
-const ISO_DATE = /^\\d{4}-\\d{2}-\\d{2}$/;
+const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function validIso(value, pattern) {
   if (typeof value !== "string" || !pattern.test(value)) return false;
