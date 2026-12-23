@@ -4,12 +4,8 @@
  */
 
 const INSTRUMENT_TYPES = new Set([
-  "equity",
-  "corporate_bond",
-  "sovereign_bond",
-  "treasury_bill",
-  "government_bond",
-  "mutual_fund",
+  "equity", "corporate_bond", "sovereign_bond", "treasury_bill",
+  "government_bond", "mutual_fund",
 ]);
 
 const VERIFICATION_STATES = new Set(["verified", "unverified", "rejected"]);
@@ -34,6 +30,26 @@ function isStrictIsoDate(value) {
   return true;
 }
 
+function validateSourceUrl(source) {
+  const errors = [];
+  try {
+    const sourceUrl = new URL(source?.url);
+    if (sourceUrl.protocol !== "https:") errors.push("source_url_must_use_https");
+    if (!sourceUrl.hostname || sourceUrl.username || sourceUrl.password) {
+      errors.push("source_url_credentials_or_host_invalid");
+    }
+    if (sourceUrl.port) errors.push("source_url_port_not_allowed");
+    if (sourceUrl.hash) errors.push("source_url_fragment_not_allowed");
+    if (typeof source?.domain === "string" &&
+        sourceUrl.hostname.toLowerCase() !== source.domain.trim().toLowerCase()) {
+      errors.push("source_url_domain_mismatch");
+    }
+  } catch {
+    errors.push("source_url_invalid");
+  }
+  return errors;
+}
+
 export function validateMarketObservation(observation) {
   const errors = [];
 
@@ -50,9 +66,7 @@ export function validateMarketObservation(observation) {
   if (typeof observation.value !== "number" || !Number.isFinite(observation.value) || observation.value <= 0) {
     errors.push("value_must_be_positive_number");
   }
-  if (observation.currency !== "XOF") {
-    errors.push("currency_must_be_XOF");
-  }
+  if (observation.currency !== "XOF") errors.push("currency_must_be_XOF");
 
   const observedAt = Date.parse(observation.observedAt);
   if (!isStrictIsoDate(observation.observedAt) || !Number.isFinite(observedAt)) {
@@ -64,13 +78,7 @@ export function validateMarketObservation(observation) {
   if (!observation.source || typeof observation.source.name !== "string" || !observation.source.name.trim()) {
     errors.push("source_name_required");
   }
-  try {
-    const sourceUrl = new URL(observation.source?.url);
-    if (sourceUrl.protocol !== "https:") errors.push("source_url_must_use_https");
-    if (!sourceUrl.hostname || sourceUrl.username || sourceUrl.password) errors.push("source_url_credentials_or_host_invalid");
-  } catch {
-    errors.push("source_url_invalid");
-  }
+  errors.push(...validateSourceUrl(observation.source));
 
   if (!VERIFICATION_STATES.has(observation.verificationStatus)) {
     errors.push("verification_status_invalid");
