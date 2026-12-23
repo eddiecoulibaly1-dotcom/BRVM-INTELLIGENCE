@@ -2,6 +2,15 @@ const ALLOWED_HOSTS = new Set(["brvm.org", "www.brvm.org"]);
 const SYMBOL = /^[A-Z0-9]{2,8}$/;
 const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 
+function isStrictIsoUtc(value) {
+  if (typeof value !== "string" || !ISO_UTC.test(value)) return false;
+  const parsed = Date.parse(value);
+  if (!Number.isFinite(parsed)) return false;
+  const canonical = new Date(parsed).toISOString();
+  const normalized = value.replace(/(\.\d{1,2})Z$/, (_, fraction) => `${fraction.padEnd(4, "0")}Z`);
+  return normalized === canonical || normalized === canonical.replace(".000Z", "Z");
+}
+
 /**
  * Normalize a caller-supplied snapshot transcribed from the official BRVM page.
  * This function performs structural/provenance checks only: it does not fetch,
@@ -9,7 +18,7 @@ const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
  */
 export function normalizeOfficialBrvmSnapshot(snapshot) {
   const errors = [];
-  if (!snapshot || typeof snapshot !== "object") {
+  if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) {
     return { valid: false, errors: ["snapshot_required"] };
   }
 
@@ -24,16 +33,9 @@ export function normalizeOfficialBrvmSnapshot(snapshot) {
     errors.push("source_url_invalid");
   }
 
-  if (!ISO_UTC.test(snapshot.retrievedAt ?? "") ||
-      !Number.isFinite(Date.parse(snapshot.retrievedAt))) {
-    errors.push("retrieved_at_must_be_utc_iso");
-  }
-  if (!ISO_UTC.test(snapshot.observedAt ?? "") ||
-      !Number.isFinite(Date.parse(snapshot.observedAt))) {
-    errors.push("observed_at_must_be_utc_iso");
-  }
-  if (Number.isFinite(Date.parse(snapshot.retrievedAt)) &&
-      Number.isFinite(Date.parse(snapshot.observedAt)) &&
+  if (!isStrictIsoUtc(snapshot.retrievedAt)) errors.push("retrieved_at_must_be_utc_iso");
+  if (!isStrictIsoUtc(snapshot.observedAt)) errors.push("observed_at_must_be_utc_iso");
+  if (isStrictIsoUtc(snapshot.retrievedAt) && isStrictIsoUtc(snapshot.observedAt) &&
       Date.parse(snapshot.observedAt) > Date.parse(snapshot.retrievedAt)) {
     errors.push("observation_after_retrieval");
   }
