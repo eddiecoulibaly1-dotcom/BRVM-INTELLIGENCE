@@ -18,7 +18,7 @@ test("replays a buy and sell with fees in integer XOF", () => {
     movement("s1", "sell", { instrumentId: "TEST", quantity: 4, unitPriceXof: 1200, feeXof: 100 }),
   ] });
   assert.equal(result.valid, true);
-  assert.equal(result.cashXof, 493000);
+  assert.equal(result.cashXof, 494600);
   assert.deepEqual(result.positions, [{ instrumentId: "TEST", quantity: 6 }]);
 });
 
@@ -41,6 +41,7 @@ test("records distributions as cash without assuming a yield", () => {
   const result = replayVirtualPortfolioLedger({ openingCashXof: 500000, movements: [
     movement("d1", "distribution", { instrumentId: "TEST", amountXof: 2500 }),
   ] });
+  assert.equal(result.valid, true);
   assert.equal(result.cashXof, 502500);
 });
 
@@ -71,11 +72,12 @@ test("rejects malformed opening balances and missing movement collections", () =
   assert.equal(replayVirtualPortfolioLedger({ openingCashXof: 100 }).valid, false);
 });
 
-test("returns no partially trusted balance when any movement fails", () => {
+test("returns no trusted balance when any movement fails", () => {
   const result = replayVirtualPortfolioLedger({ openingCashXof: 100, movements: [
     movement("ok", "deposit", { amountXof: 10 }),
     movement("bad", "fee", { amountXof: 999 }),
   ] });
   assert.equal(result.valid, false);
   assert.deepEqual(result.appliedMovementIds, ["ok"]);
+  assert.equal(result.cashXof, undefined);
 });
