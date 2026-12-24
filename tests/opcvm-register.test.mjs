@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {validateOpcvmRegister as validate} from "../src/domain/opcvm-register.mjs";
+const source={url:"https://www.brvm.org/fr/valeurs-liquidative",retrievedAt:"2026-01-01T00:00:00.000Z"};
+const row={name:"Fonds fictif",manager:"Gestion fictive",country:"CI",frequency:"Journalier"};
+test("metadata never becomes pricing",()=>{const r=validate([{...row,navXof:123}],source).records[0];assert.equal(r.navXof,null);assert.equal(r.pricingEligible,false);assert.equal(r.type,null);});
+test("deduplicates normalized identity and metadata",()=>assert.equal(validate([row,{...row,name:" FONDS  FICTIF "}],source).records.length,1));
+test("quarantines conflicting metadata",()=>{const r=validate([row,{...row,frequency:"Hebdomadaire"}],source);assert.equal(r.records.length,0);assert.equal(r.conflicts.length,1);});
+test("rejects incomplete identity",()=>assert.throws(()=>validate([{name:"Fictif"}],source),/identity/));
+test("rejects deceptive source",()=>assert.throws(()=>validate([row],{...source,url:"https://brvm.org.example.com/"}),/source/));
+test("rejects impossible retrieval date",()=>assert.throws(()=>validate([row],{...source,retrievedAt:"2026-02-30T00:00:00.000Z"}),/retrieval/));
