@@ -41,3 +41,20 @@ test("rejects an unbracketed yield rather than fabricating a result", () => {
     maxIterations: 1,
   }), /yield_solver_did_not_converge|yield_not_bracketed_by_supported_bounds/);
 });
+
+test("supports negative yields without treating them as missing data", () => {
+  const result = calculateBondYield({
+    settlementDate: "2026-01-01", cleanPriceXof: 1100,
+    cashflows: [{ date: "2027-01-01", amountXof: 1000 }],
+  });
+  assert.ok(Math.abs(result.yieldAnnualEffective - (1000 / 1100 - 1)) < 1e-8);
+});
+
+test("discounts multiple explicit payments independently of input order", () => {
+  const result = calculateBondYield({
+    settlementDate: "2025-01-01", cleanPriceXof: 1000,
+    cashflows: [{ date: "2027-01-01", amountXof: 1100 }, { date: "2026-01-01", amountXof: 100 }],
+  });
+  assert.ok(Math.abs(result.yieldAnnualEffective - 0.1) < 1e-8);
+  assert.equal(result.cashflowCount, 2);
+});
